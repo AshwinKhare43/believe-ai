@@ -85,7 +85,7 @@
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 7px 11px;
       font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
@@ -357,6 +357,28 @@
       gap: 8px;
     }
 
+    .status-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quiz-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--success);
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+
+    .quiz-banner.show { display: inline-flex; }
+
     .attachment-bar {
       display: none;
       align-items: center;
@@ -424,36 +446,37 @@
 
     textarea::placeholder { color: var(--muted); }
 
-    .composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .composer-left, .composer-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .composer-left, .composer-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
     .tool-btn {
       height: 34px;
-      padding: 0 11px;
+      padding: 0 10px;
       border-radius: 10px;
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: 0.18s;
     }
 
     .tool-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--border-strong); }
-    .tool-btn.active { color: #a5b4fc; border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.12); }
+    .tool-btn.active { color: #a5b4fc; border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.14); }
+    .tool-btn.quiz-on { color: var(--success); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.12); }
 
     .lang-select {
       height: 34px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 500;
       cursor: pointer;
       outline: none;
@@ -523,6 +546,7 @@
 
     .disclaimer { text-align: center; font-size: 0.72rem; color: #6b768f; }
 
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -540,7 +564,7 @@
     .modal-card {
       width: 100%;
       max-width: 500px;
-      max-height: 84vh;
+      max-height: 86vh;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
@@ -654,11 +678,7 @@
     }
     .danger-btn:hover { background: rgba(244, 63, 94, 0.22); }
 
-    .setting-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .setting-row { display: flex; flex-direction: column; gap: 6px; }
 
     .setting-row.inline {
       flex-direction: row;
@@ -681,19 +701,9 @@
 
     .setting-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-    .range-input {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
+    .range-input { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-    .switch {
-      position: relative;
-      width: 42px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
+    .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
 
     .slider {
@@ -720,11 +730,50 @@
     .switch input:checked + .slider { background: var(--accent); }
     .switch input:checked + .slider::before { transform: translateX(18px); }
 
+    /* Camera & QR Modals */
+    .cam-video {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 320px;
+      object-fit: cover;
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .qr-frame {
+      background: #fff;
+      padding: 12px;
+      border-radius: 14px;
+      display: inline-block;
+    }
+
+    .qr-frame img { width: 220px; height: 220px; display: block; }
+
+    .qr-url {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #a5b4fc;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      word-break: break-all;
+    }
+
     @media (max-width: 640px) {
       .suggestions { grid-template-columns: 1fr; }
       .welcome h1 { font-size: 1.35rem; }
       .msg.user .msg-body { max-width: 88%; }
       .tool-btn span { display: none; }
+      .top-btn .hide-sm { display: none; }
     }
   </style>
 </head>
@@ -740,6 +789,9 @@
         </div>
 
         <div class="top-actions">
+          <button id="qrBtn" type="button" class="top-btn" title="Exhibition QR Code & Print Poster">
+            📱 <span class="hide-sm">QR</span>
+          </button>
           <button id="memoryBtn" type="button" class="top-btn" title="View or train AI memory">
             Memory <span id="memCount" class="mem-count">0</span>
           </button>
@@ -756,21 +808,35 @@
 
     <div class="composer-area">
       <div class="composer-inner">
-        <div id="attachmentBar" class="attachment-bar">
-          <img id="attachThumb" src="" alt="Preview" />
-          <span id="attachName" class="attachment-name"></span>
-          <button id="removeAttach" type="button" class="remove-attach" title="Remove">×</button>
+        <div class="status-strip">
+          <div id="quizBanner" class="quiz-banner">
+            🎓 Quiz Mode ON — Koi bhi Science/GK topic likho, AI 5 MCQs poochhega
+          </div>
+          <div id="attachmentBar" class="attachment-bar">
+            <img id="attachThumb" src="" alt="Preview" />
+            <span id="attachName" class="attachment-name"></span>
+            <button id="removeAttach" type="button" class="remove-attach" title="Remove">×</button>
+          </div>
         </div>
 
         <input type="file" id="imageInput" accept="image/*" hidden />
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
 
         <form id="composer" class="composer-box">
           <textarea id="promptInput" rows="1" placeholder="Ask Believe AI anything..."></textarea>
 
           <div class="composer-bar">
             <div class="composer-left">
-              <button id="plusBtn" type="button" class="tool-btn" title="Upload photo for analysis">
+              <button id="plusBtn" type="button" class="tool-btn" title="Upload photo">
                 <strong>+</strong> <span>Attach</span>
+              </button>
+
+              <button id="cameraBtn" type="button" class="tool-btn" title="Live Camera Diagram/Homework Solver">
+                📷 <span>Camera</span>
+              </button>
+
+              <button id="quizBtn" type="button" class="tool-btn" title="Toggle Science Quiz / Tutor Mode">
+                🎓 <span>Quiz</span>
               </button>
 
               <select id="langSelect" class="lang-select" title="Response Language">
@@ -802,11 +868,12 @@
           </div>
         </form>
 
-        <div class="disclaimer">Believe AI • Live Web Search, Voice &amp; Adaptive Memory</div>
+        <div class="disclaimer">Believe AI • Vision, Voice, Quiz Tutor &amp; Adaptive Memory</div>
       </div>
     </div>
   </div>
 
+  <!-- Memory Modal -->
   <div id="memoryModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -830,6 +897,7 @@
     </div>
   </div>
 
+  <!-- Voice Modal -->
   <div id="voiceModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -876,16 +944,61 @@
     </div>
   </div>
 
+  <!-- Live Camera Modal (PC / Laptop Webcam) -->
+  <div id="cameraModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📷 Live Camera Scanner</h2>
+        <button id="closeCameraModal" type="button" class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">Science diagram, book page ya maths question camera ke saamne rakh kar Capture dabaiye.</p>
+        <video id="camVideo" class="cam-video" autoplay playsinline></video>
+      </div>
+      <div class="modal-foot">
+        <button id="fallbackUploadBtn" type="button" class="danger-btn">Choose File Instead</button>
+        <button id="capturePhotoBtn" type="button" class="primary-btn">📸 Capture Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exhibition QR Modal -->
+  <div id="qrModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📱 Live Exhibition QR Code</h2>
+        <button id="closeQrModal" type="button" class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-box">
+          <p class="modal-note">Judges aur visitors apne phone se ye QR code scan karke Believe AI live use kar sakte hain.</p>
+          <div class="qr-frame">
+            <img id="qrImg" src="" alt="Believe AI QR Code" />
+          </div>
+          <div id="qrUrlText" class="qr-url"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="copyUrlBtn" type="button" class="danger-btn">Copy Link</button>
+        <button id="printQrBtn" type="button" class="primary-btn">🖨 Print Table Poster</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "believe_ai_pro_state_v2";
     const MEMORY_KEY = "believe_ai_memory_v1";
     const VOICE_KEY = "believe_ai_voice_v2";
 
+    const QUIZ_TUTOR_RULE =
+      "ACTIVE QUIZ TUTOR MODE: Act as an engaging Science Exhibition Tutor. When the user gives a topic, conduct a 5-question multiple-choice (A/B/C/D) quiz asking strictly ONE question at a time (start with Question 1/5 and wait for the user's answer). When the user replies to a question, state whether they are Right or Wrong with a brief 1-line explanation, track their score, and ask the next question. After Question 5, display their Final Score out of 5 and a short encouraging remark.";
+
     const UI_TEXT = {
       hinglish: {
         heading: "Main aapki kya madad kar sakta hoon?",
-        sub: "Koi bhi sawaal poochhein, bol kar baat karein ya photo upload karein.",
+        sub: "Koi bhi sawaal poochhein, camera/mic use karein ya Quiz Mode try karein.",
         placeholder: "Believe AI se kuch bhi poochhein...",
+        quizPlaceholder: "Quiz Mode ON: Koi topic likho (jaise Photosynthesis, Newton's Laws)...",
         recLang: "en-IN",
         ttsPrefs: ["hi-IN", "en-IN"],
         sample: "Namaste! Main Believe AI hoon. Aapki kya madad kar sakta hoon?",
@@ -898,8 +1011,9 @@
       },
       english: {
         heading: "How can I help you today?",
-        sub: "Ask anything, use voice assistant, or upload an image for analysis.",
+        sub: "Ask anything, scan diagrams with Camera, use Voice, or start a Quiz.",
         placeholder: "Ask Believe AI anything...",
+        quizPlaceholder: "Quiz Mode ON: Enter any topic (e.g., Solar System, Light)...",
         recLang: "en-IN",
         ttsPrefs: ["en-IN", "en-US", "en-GB"],
         sample: "Hello! I am Believe AI. How can I help you today?",
@@ -912,8 +1026,9 @@
       },
       hindi: {
         heading: "मैं आपकी क्या मदद कर सकता हूँ?",
-        sub: "कोई भी सवाल पूछें, बोलकर बात करें या फोटो अपलोड करें।",
+        sub: "कोई भी सवाल पूछें, कैमरा/माइक इस्तेमाल करें या क्विज़ मोड आज़माएं।",
         placeholder: "Believe AI से कुछ भी पूछें...",
+        quizPlaceholder: "क्विज़ मोड चालू: कोई भी टॉपिक लिखें (जैसे प्रकाश संश्लेषण, सौरमंडल)...",
         recLang: "hi-IN",
         ttsPrefs: ["hi-IN", "en-IN"],
         sample: "नमस्ते! मैं बिलीव एआई हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?",
@@ -926,8 +1041,9 @@
       },
       marathi: {
         heading: "मी तुम्हाला कशी मदत करू शकतो?",
-        sub: "कोणताही प्रश्न विचारा, बोलून संवाद साधा किंवा फोटो अपलोड करा.",
+        sub: "कोणताही प्रश्न विचारा, कॅमेरा/व्हॉइस वापरा किंवा क्विझ मोड सुरू करा.",
         placeholder: "Believe AI ला काहीही विचारा...",
+        quizPlaceholder: "क्विझ मोड सुरू: कोणताही विषय लिहा...",
         recLang: "mr-IN",
         ttsPrefs: ["mr-IN", "hi-IN", "en-IN"],
         sample: "नमस्कार! मी बिलीव्ह एआय आहे. मी तुम्हाला कशी मदत करू शकतो?",
@@ -940,8 +1056,9 @@
       },
       bengali: {
         heading: "আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
-        sub: "যেকোনো প্রশ্ন করুন, ভয়েস ব্যবহার করুন বা ছবি আপলোড করুন।",
+        sub: "যেকোনো প্রশ্ন করুন, ক্যামেরা/ভয়েস ব্যবহার করুন বা কুইজ মোড চালু করুন।",
         placeholder: "Believe AI-কে যেকোনো কিছু জিজ্ঞাসা করুন...",
+        quizPlaceholder: "কুইজ মোড চালু: যেকোনো বিষয় লিখুন...",
         recLang: "bn-IN",
         ttsPrefs: ["bn-IN", "bn-BD", "en-IN"],
         sample: "নমস্কার! আমি বিলিভ এআই। আজ আপনাকে কীভাবে সাহায্য করতে পারি?",
@@ -959,12 +1076,14 @@
     let voiceCfg = loadVoiceCfg();
     let availableVoices = [];
     let isBusy = false;
+    let quizMode = false;
     let pendingImage = null;
     let recognition = null;
     let isRecording = false;
     let manualStopRec = false;
     let speakSessionId = 0;
     let activeSpeakIdx = -1;
+    let camStream = null;
 
     const chatScroll = document.getElementById("chatScroll");
     const chatBox = document.getElementById("chatBox");
@@ -974,7 +1093,11 @@
     const langSelect = document.getElementById("langSelect");
     const clearBtn = document.getElementById("clearBtn");
     const plusBtn = document.getElementById("plusBtn");
+    const cameraBtn = document.getElementById("cameraBtn");
+    const quizBtn = document.getElementById("quizBtn");
+    const quizBanner = document.getElementById("quizBanner");
     const imageInput = document.getElementById("imageInput");
+    const cameraInput = document.getElementById("cameraInput");
     const attachmentBar = document.getElementById("attachmentBar");
     const attachThumb = document.getElementById("attachThumb");
     const attachName = document.getElementById("attachName");
@@ -1002,6 +1125,27 @@
     const pitchVal = document.getElementById("pitchVal");
     const testVoiceBtn = document.getElementById("testVoiceBtn");
     const resetVoiceBtn = document.getElementById("resetVoiceBtn");
+
+    const cameraModal = document.getElementById("cameraModal");
+    const closeCameraModal = document.getElementById("closeCameraModal");
+    const camVideo = document.getElementById("camVideo");
+    const capturePhotoBtn = document.getElementById("capturePhotoBtn");
+    const fallbackUploadBtn = document.getElementById("fallbackUploadBtn");
+
+    const qrBtn = document.getElementById("qrBtn");
+    const qrModal = document.getElementById("qrModal");
+    const closeQrModal = document.getElementById("closeQrModal");
+    const qrImg = document.getElementById("qrImg");
+    const qrUrlText = document.getElementById("qrUrlText");
+    const copyUrlBtn = document.getElementById("copyUrlBtn");
+    const printQrBtn = document.getElementById("printQrBtn");
+
+    function getAppUrl() {
+      if (window.location.protocol.startsWith("http") && !/localhost|127\.0\.0\.1/.test(window.location.hostname)) {
+        return window.location.origin;
+      }
+      return "https://believe-ai.vercel.app";
+    }
 
     function loadState() {
       try {
@@ -1075,6 +1219,158 @@
       voiceOptBtn.classList.toggle("active", voiceCfg.autoSpeak);
     }
 
+    /* QR Code & Print Poster */
+    function openQrModal() {
+      const url = getAppUrl();
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=${encodeURIComponent(url)}`;
+      qrUrlText.textContent = url;
+      qrModal.classList.add("open");
+      qrModal.setAttribute("aria-hidden", "false");
+    }
+
+    function hideQrModal() {
+      qrModal.classList.remove("open");
+      qrModal.setAttribute("aria-hidden", "true");
+    }
+
+    qrBtn.addEventListener("click", openQrModal);
+    closeQrModal.addEventListener("click", hideQrModal);
+    qrModal.addEventListener("click", (e) => {
+      if (e.target === qrModal) hideQrModal();
+    });
+
+    copyUrlBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(getAppUrl());
+      copyUrlBtn.textContent = "Copied!";
+      setTimeout(() => (copyUrlBtn.textContent = "Copy Link"), 1400);
+    });
+
+    printQrBtn.addEventListener("click", () => {
+      const url = getAppUrl();
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=12&data=${encodeURIComponent(url)}`;
+      const win = window.open("", "_blank", "width=760,height=920");
+      if (!win) return;
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Believe AI - Science Exhibition Poster</title>
+          <style>
+            body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; text-align: center; padding: 48px 24px; color: #0f172a; }
+            .badge { display: inline-block; background: #eef2ff; color: #4338ca; padding: 6px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+            h1 { font-size: 52px; margin: 16px 0 8px; letter-spacing: -0.02em; }
+            .sub { font-size: 20px; color: #475569; margin-bottom: 32px; }
+            .qr { border: 3px solid #0f172a; border-radius: 24px; padding: 20px; display: inline-block; margin-bottom: 24px; }
+            .qr img { width: 320px; height: 320px; display: block; }
+            .url { font-size: 22px; font-weight: 700; color: #4338ca; margin-bottom: 28px; }
+            .features { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; max-width: 620px; margin: 0 auto 36px; }
+            .pill { border: 1.5px solid #cbd5e1; border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 600; color: #1e293b; }
+            .credit { font-size: 16px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 18px; max-width: 480px; margin: 0 auto; }
+          </style>
+        </head>
+        <body>
+          <div class="badge">Science Exhibition • Live Demo</div>
+          <h1>Believe AI</h1>
+          <div class="sub">Scan QR Code to Try Believe AI on Your Phone</div>
+          <div class="qr"><img src="${qrSrc}" onload="setTimeout(() => window.print(), 300)" /></div>
+          <div class="url">${url}</div>
+          <div class="features">
+            <span class="pill">5 Indian Languages</span>
+            <span class="pill">Voice Assistant</span>
+            <span class="pill">Camera Diagram Solver</span>
+            <span class="pill">Science Quiz Tutor</span>
+            <span class="pill">Adaptive Memory</span>
+          </div>
+          <div class="credit"><strong>Coded &amp; Built by Ashwin</strong> • Concept by Kanha</div>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    });
+
+    /* Quiz Mode Toggle */
+    quizBtn.addEventListener("click", () => {
+      quizMode = !quizMode;
+      quizBtn.classList.toggle("quiz-on", quizMode);
+      quizBanner.classList.toggle("show", quizMode);
+      applyLanguageUI();
+      promptInput.focus();
+    });
+
+    /* Live Camera */
+    function stopCameraStream() {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      camVideo.srcObject = null;
+    }
+
+    function hideCameraModal() {
+      stopCameraStream();
+      cameraModal.classList.remove("open");
+      cameraModal.setAttribute("aria-hidden", "true");
+    }
+
+    cameraBtn.addEventListener("click", async () => {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraInput.click();
+        return;
+      }
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        camVideo.srcObject = camStream;
+        cameraModal.classList.add("open");
+        cameraModal.setAttribute("aria-hidden", "false");
+      } catch (_) {
+        cameraInput.click();
+      }
+    });
+
+    closeCameraModal.addEventListener("click", hideCameraModal);
+    cameraModal.addEventListener("click", (e) => {
+      if (e.target === cameraModal) hideCameraModal();
+    });
+
+    fallbackUploadBtn.addEventListener("click", () => {
+      hideCameraModal();
+      imageInput.click();
+    });
+
+    capturePhotoBtn.addEventListener("click", () => {
+      if (!camVideo.videoWidth) return;
+      const maxDim = 1024;
+      let w = camVideo.videoWidth;
+      let h = camVideo.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(camVideo, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+
+      pendingImage = {
+        mimeType: "image/jpeg",
+        data: dataUrl.split(",")[1],
+        previewUrl: dataUrl,
+        name: "camera-scan.jpg"
+      };
+      attachThumb.src = pendingImage.previewUrl;
+      attachName.textContent = pendingImage.name;
+      attachmentBar.classList.add("show");
+      hideCameraModal();
+      promptInput.focus();
+    });
+
+    /* Voice Synthesis */
     function refreshVoiceList() {
       if (!("speechSynthesis" in window)) return;
       availableVoices = window.speechSynthesis.getVoices() || [];
@@ -1278,6 +1574,7 @@
 
     stopSpeakBtn.addEventListener("click", stopSpeaking);
 
+    /* Mic Recognition */
     function stopMic(cancelSend = true) {
       manualStopRec = cancelSend;
       if (recognition && isRecording) {
@@ -1352,6 +1649,7 @@
       }
     });
 
+    /* Memory */
     function addMemories(items) {
       let added = false;
       for (const raw of items || []) {
@@ -1433,7 +1731,9 @@
     function applyLanguageUI() {
       const cfg = UI_TEXT[state.language] || UI_TEXT.hinglish;
       langSelect.value = state.language;
-      if (!isRecording) promptInput.placeholder = cfg.placeholder;
+      if (!isRecording) {
+        promptInput.placeholder = quizMode ? cfg.quizPlaceholder : cfg.placeholder;
+      }
     }
 
     function escapeHtml(str) {
@@ -1508,6 +1808,37 @@
       return html;
     }
 
+    function downloadNotes(idx) {
+      const botMsg = state.messages[idx];
+      if (!botMsg) return;
+      const prevMsg = state.messages[idx - 1];
+      const question = prevMsg && prevMsg.role === "user" ? prevMsg.text : "Believe AI Study Notes";
+      const cleanAnswer = String(botMsg.text || "").replace(/\*\*/g, "");
+      const content = [
+        "=========================================",
+        "         BELIEVE AI - STUDY NOTES        ",
+        "=========================================",
+        `Date: ${new Date().toLocaleString("en-IN")}`,
+        `Question: ${question}`,
+        "-----------------------------------------",
+        "",
+        cleanAnswer,
+        "",
+        "-----------------------------------------",
+        "Generated by Believe AI (Coded by Ashwin | Idea by Kanha)"
+      ].join("\n");
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Believe-AI-Notes-${Date.now().toString().slice(-4)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function renderChat() {
       chatBox.innerHTML = "";
       if (state.messages.length === 0) {
@@ -1564,6 +1895,7 @@
           let footerHtml = `
             <button type="button" class="copy-btn" data-copy-msg="${idx}">Copy</button>
             <button type="button" class="copy-btn ${isSpeakingThis ? "speaking" : ""}" data-speak-msg="${idx}">${isSpeakingThis ? "■ Stop" : "🔊 Listen"}</button>
+            <button type="button" class="copy-btn" data-save-msg="${idx}">⬇ Notes</button>
           `;
           if (m.learned) {
             footerHtml += `<span class="mem-pill">Memory updated</span>`;
@@ -1622,15 +1954,14 @@
     function clearAttachment() {
       pendingImage = null;
       imageInput.value = "";
+      cameraInput.value = "";
       attachmentBar.classList.remove("show");
       attachThumb.src = "";
       attachName.textContent = "";
     }
 
-    plusBtn.addEventListener("click", () => imageInput.click());
-
-    imageInput.addEventListener("change", async () => {
-      const file = imageInput.files?.[0];
+    async function handleFileSelect(inputEl) {
+      const file = inputEl.files?.[0];
       if (!file) return;
       try {
         pendingImage = await compressImage(file);
@@ -1641,20 +1972,27 @@
       } catch (err) {
         alert(err.message);
       }
-    });
+    }
 
+    plusBtn.addEventListener("click", () => imageInput.click());
+    imageInput.addEventListener("change", () => handleFileSelect(imageInput));
+    cameraInput.addEventListener("change", () => handleFileSelect(cameraInput));
     removeAttach.addEventListener("click", clearAttachment);
 
     chatBox.addEventListener("click", async (e) => {
       const speakBtn = e.target.closest("[data-speak-msg]");
       if (speakBtn) {
         const idx = Number(speakBtn.dataset.speakMsg);
-        if (activeSpeakIdx === idx) {
-          stopSpeaking();
-        } else {
-          const text = state.messages[idx]?.text || "";
-          speakText(text, idx);
-        }
+        if (activeSpeakIdx === idx) stopSpeaking();
+        else speakText(state.messages[idx]?.text || "", idx);
+        return;
+      }
+
+      const saveBtn = e.target.closest("[data-save-msg]");
+      if (saveBtn) {
+        downloadNotes(Number(saveBtn.dataset.saveMsg));
+        saveBtn.textContent = "Saved!";
+        setTimeout(() => (saveBtn.textContent = "⬇ Notes"), 1200);
         return;
       }
 
@@ -1708,7 +2046,7 @@
 
       const userMsg = {
         role: "user",
-        text: text || "Please analyze this image."
+        text: text || "Please analyze this image and explain it clearly."
       };
       if (attached) {
         userMsg.image = { mimeType: attached.mimeType, data: attached.data };
@@ -1731,13 +2069,15 @@
           image: i >= recent.length - 2 && m.image ? m.image : undefined
         }));
 
+        const effectiveMemories = quizMode ? [...memories, QUIZ_TUTOR_RULE] : memories;
+
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             history: recentHistory,
             language: state.language,
-            memories
+            memories: effectiveMemories
           })
         });
 
@@ -1816,6 +2156,8 @@
       if (e.key === "Escape") {
         hideMemoryModal();
         hideVoiceModal();
+        hideCameraModal();
+        hideQrModal();
       }
     });
 
