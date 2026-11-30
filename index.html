@@ -13,12 +13,35 @@
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text: #f3f5fa;
+      --bot-text: #e7ecf7;
       --muted: #94a0b8;
       --accent: #6366f1;
       --accent-hover: #818cf8;
       --user-bubble: #1e2638;
+      --code-bg: #0d1017;
+      --code-text: #e2e8f0;
+      --topbar-bg: rgba(11, 13, 18, 0.85);
       --danger: #f43f5e;
       --success: #34d399;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text: #0f172a;
+      --bot-text: #1e293b;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --user-bubble: #e0e7ff;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --topbar-bg: rgba(255, 255, 255, 0.88);
+      --danger: #e11d48;
+      --success: #059669;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,6 +53,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
+      transition: background 0.2s, color 0.2s;
     }
 
     .app {
@@ -41,7 +65,7 @@
     .topbar {
       height: 60px;
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 13, 18, 0.85);
+      background: var(--topbar-bg);
       backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
@@ -52,7 +76,7 @@
 
     .topbar-inner {
       width: 100%;
-      max-width: 860px;
+      max-width: 880px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -96,14 +120,41 @@
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-name { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
 
-    .top-actions { display: flex; align-items: center; gap: 7px; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+      animation: liveBlink 1.8s infinite;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
 
     .top-btn {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 6px 9px;
       font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
@@ -121,14 +172,14 @@
     }
 
     .top-btn.logged-in {
-      color: #c7d2fe;
-      border-color: rgba(129, 140, 248, 0.35);
+      color: var(--accent);
+      border-color: rgba(99, 102, 241, 0.35);
       background: rgba(99, 102, 241, 0.12);
     }
 
     .mem-count {
-      background: rgba(99, 102, 241, 0.22);
-      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--accent);
       border-radius: 999px;
       padding: 1px 6px;
       font-size: 0.7rem;
@@ -139,7 +190,7 @@
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 12, 0.72);
+      background: rgba(5, 7, 12, 0.65);
       backdrop-filter: blur(4px);
       display: none;
       z-index: 90;
@@ -152,7 +203,7 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 295px;
+      width: 300px;
       max-width: 84vw;
       background: var(--surface);
       border-right: 1px solid var(--border-strong);
@@ -161,7 +212,7 @@
       transform: translateX(-100%);
       transition: transform 0.22s ease;
       z-index: 95;
-      box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55);
+      box-shadow: 16px 0 40px rgba(0, 0, 0, 0.35);
     }
 
     .drawer.open { transform: translateX(0); }
@@ -176,20 +227,40 @@
 
     .drawer-head h2 { font-size: 0.96rem; font-weight: 600; }
 
-    .drawer-new {
+    .drawer-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       margin: 12px 14px 6px;
-      padding: 9px 12px;
+    }
+
+    .drawer-new {
+      padding: 9px 10px;
       border-radius: 10px;
       background: var(--accent);
       color: #fff;
       border: none;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
     }
 
     .drawer-new:hover { background: var(--accent-hover); }
+
+    .drawer-export {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .drawer-export:hover { border-color: var(--accent); color: var(--accent); }
 
     .history-list {
       flex: 1;
@@ -238,7 +309,7 @@
       white-space: nowrap;
     }
 
-    .history-date { font-size: 0.69rem; color: #75829c; }
+    .history-date { font-size: 0.69rem; color: var(--muted); opacity: 0.8; }
 
     .history-del {
       background: transparent;
@@ -279,7 +350,7 @@
     }
 
     .chat-scroll::-webkit-scrollbar { width: 6px; }
-    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 99px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.25); border-radius: 99px; }
 
     .chat-inner {
       width: 100%;
@@ -357,6 +428,7 @@
       font-size: 0.95rem;
       line-height: 1.55;
       word-break: break-word;
+      color: var(--text);
     }
 
     .msg.bot { align-items: flex-start; }
@@ -383,28 +455,28 @@
       min-width: 0;
       font-size: 0.95rem;
       line-height: 1.68;
-      color: #e7ecf7;
+      color: var(--bot-text);
       word-break: break-word;
     }
 
-    .msg-body h3 { font-size: 1.02rem; font-weight: 600; margin: 14px 0 6px; color: #fff; }
+    .msg-body h3 { font-size: 1.02rem; font-weight: 600; margin: 14px 0 6px; color: var(--text); }
     .msg-body h3:first-child { margin-top: 0; }
     .msg-body p + p { margin-top: 10px; }
     .msg-body ul, .msg-body ol { margin: 8px 0 10px 22px; }
     .msg-body li + li { margin-top: 6px; }
 
     .msg-body code {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(99, 102, 241, 0.12);
       padding: 2px 6px;
       border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: 0.85em;
-      color: #93c5fd;
+      color: var(--accent);
     }
 
     .code-wrap {
       margin: 12px 0;
-      background: #0d1017;
+      background: var(--code-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
@@ -415,10 +487,10 @@
       justify-content: space-between;
       align-items: center;
       padding: 7px 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       font-size: 0.74rem;
-      color: var(--muted);
+      color: #94a3b8;
     }
 
     .code-wrap pre {
@@ -427,8 +499,10 @@
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: 0.84rem;
       line-height: 1.5;
-      color: #e2e8f0;
+      color: var(--code-text);
     }
+
+    .code-wrap pre code { background: transparent; color: inherit; padding: 0; }
 
     .user-img {
       max-width: 240px;
@@ -459,7 +533,7 @@
     }
 
     .copy-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
-    .copy-btn.speaking { color: #a5b4fc; border-color: rgba(129, 140, 248, 0.5); background: rgba(99, 102, 241, 0.14); }
+    .copy-btn.speaking { color: var(--accent); border-color: rgba(99, 102, 241, 0.5); background: rgba(99, 102, 241, 0.14); }
 
     .mem-pill {
       font-size: 0.72rem;
@@ -506,7 +580,7 @@
     /* Composer */
     .composer-area {
       padding: 8px 16px 18px;
-      background: linear-gradient(180deg, rgba(11, 13, 18, 0), var(--bg) 28%);
+      background: var(--bg);
       flex-shrink: 0;
     }
 
@@ -583,8 +657,8 @@
     }
 
     .composer-box:focus-within {
-      border-color: rgba(129, 140, 248, 0.55);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
     }
 
     textarea {
@@ -623,7 +697,7 @@
     }
 
     .tool-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--border-strong); }
-    .tool-btn.active { color: #a5b4fc; border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.14); }
+    .tool-btn.active { color: var(--accent); border-color: rgba(99, 102, 241, 0.45); background: rgba(99, 102, 241, 0.12); }
     .tool-btn.quiz-on { color: var(--success); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.12); }
 
     .lang-select {
@@ -653,7 +727,7 @@
       flex-shrink: 0;
     }
 
-    .mic-btn:hover { border-color: var(--border-strong); background: #222a3e; }
+    .mic-btn:hover { border-color: var(--border-strong); }
 
     .mic-btn.recording {
       background: rgba(244, 63, 94, 0.18);
@@ -701,14 +775,14 @@
 
     .stop-speak-btn.show { display: inline-flex; align-items: center; }
 
-    .disclaimer { text-align: center; font-size: 0.72rem; color: #6b768f; }
+    .disclaimer { text-align: center; font-size: 0.72rem; color: var(--muted); opacity: 0.8; }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 12, 0.82);
-      backdrop-filter: blur(8px);
+      background: rgba(5, 7, 12, 0.75);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -720,7 +794,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       max-height: 86vh;
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -728,7 +802,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     .modal-head {
@@ -767,7 +841,7 @@
       gap: 6px;
       font-size: 0.76rem;
       font-weight: 600;
-      color: #fca5a5;
+      color: var(--danger);
       background: rgba(244, 63, 94, 0.12);
       border: 1px solid rgba(244, 63, 94, 0.3);
       border-radius: 9px;
@@ -796,18 +870,56 @@
       font-size: 1.6rem;
     }
 
-    .age-blocked-view h3 {
-      font-size: 1.15rem;
-      color: #fda4af;
-      font-weight: 700;
+    .age-blocked-view h3 { font-size: 1.15rem; color: var(--danger); font-weight: 700; }
+    .age-blocked-view p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; max-width: 360px; }
+
+    /* About Project / Architecture Card */
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
-    .age-blocked-view p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.55;
-      max-width: 360px;
+    .arch-node {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: var(--text);
     }
+
+    .arch-arrow { color: var(--accent); font-weight: 800; }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .about-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .about-box h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .about-box p { font-size: 0.82rem; color: var(--text); line-height: 1.45; }
 
     .train-form { display: flex; gap: 8px; }
 
@@ -823,11 +935,7 @@
     }
     .train-input:focus, .voice-select:focus, .field-input:focus { border-color: var(--accent); }
 
-    .field-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .train-add, .primary-btn {
       background: var(--accent);
@@ -932,7 +1040,7 @@
     .slider {
       position: absolute;
       inset: 0;
-      background: #2b3348;
+      background: #475569;
       border-radius: 999px;
       cursor: pointer;
       transition: 0.2s;
@@ -974,6 +1082,7 @@
       background: #fff;
       padding: 12px;
       border-radius: 14px;
+      border: 1px solid var(--border);
       display: inline-block;
     }
 
@@ -982,7 +1091,7 @@
     .qr-url {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: 0.82rem;
-      color: #a5b4fc;
+      color: var(--accent);
       background: var(--surface-2);
       border: 1px solid var(--border);
       padding: 6px 12px;
@@ -990,12 +1099,11 @@
       word-break: break-all;
     }
 
-    @media (max-width: 640px) {
-      .suggestions { grid-template-columns: 1fr; }
+    @media (max-width: 680px) {
+      .suggestions, .about-grid { grid-template-columns: 1fr; }
       .welcome h1 { font-size: 1.32rem; }
       .msg.user .msg-body { max-width: 88%; }
-      .tool-btn span { display: none; }
-      .top-btn .hide-sm { display: none; }
+      .tool-btn span, .top-btn .hide-sm, .live-pill { display: none; }
       .brand-name { font-size: 0.92rem; }
     }
   </style>
@@ -1005,16 +1113,21 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-left">
-          <button id="historyBtn" type="button" class="icon-btn" title="Chat History">☰</button>
+          <button id="historyBtn" type="button" class="icon-btn" title="Chat History & PDF Export">☰</button>
           <div class="brand">
             <div class="brand-logo" aria-hidden="true">
               <img src="logo.png" alt="Believe AI" onerror="this.remove();" />
             </div>
             <span class="brand-name">Believe AI</span>
+            <span class="live-pill" title="Dual-AI Engine Active">
+              <span class="live-dot"></span> Online
+            </span>
           </div>
         </div>
 
         <div class="top-actions">
+          <button id="themeBtn" type="button" class="icon-btn" title="Switch Light / Dark Mode">☀️</button>
+          <button id="aboutBtn" type="button" class="icon-btn" title="About Project & Architecture">ℹ️</button>
           <button id="profileBtn" type="button" class="top-btn" title="Login & Age Verification (12+)">
             👤 <span id="profileBtnText">Login</span>
           </button>
@@ -1097,7 +1210,7 @@
           </div>
         </form>
 
-        <div class="disclaimer">Believe AI • 12+ Age-Safe AI, Vision, Voice &amp; Chat History</div>
+        <div class="disclaimer">Believe AI • Built by Ashwin Khare (Class 8) | Concept by Kanha</div>
       </div>
     </div>
   </div>
@@ -1109,13 +1222,65 @@
       <h2>💬 Chat History</h2>
       <button id="closeDrawerBtn" type="button" class="modal-close">×</button>
     </div>
-    <button id="drawerNewChat" type="button" class="drawer-new">+ New Chat</button>
+    <div class="drawer-btns">
+      <button id="drawerNewChat" type="button" class="drawer-new">+ New Chat</button>
+      <button id="exportChatBtn" type="button" class="drawer-export">📄 Export PDF</button>
+    </div>
     <div id="historyList" class="history-list"></div>
     <div class="drawer-foot">
       <div id="drawerUserLabel" class="drawer-user">Guest (12+)</div>
       <button id="clearHistoryBtn" type="button" class="danger-btn">Clear All</button>
     </div>
   </aside>
+
+  <!-- About Project & Architecture Modal -->
+  <div id="aboutModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>ℹ️ About Believe AI — Exhibition Project</h2>
+        <button id="closeAboutModal" type="button" class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">
+          <strong>Believe AI</strong> ek multilingual, zero-cost educational AI assistant hai jo specially Indian students ke liye banaya gaya hai.
+        </p>
+
+        <div class="setting-row">
+          <div class="setting-label">System Architecture (Fail-Safe Dual Engine)</div>
+          <div class="arch-flow">
+            <span class="arch-node">Frontend UI</span>
+            <span class="arch-arrow">→</span>
+            <span class="arch-node">Vercel API</span>
+            <span class="arch-arrow">→</span>
+            <span class="arch-node">Gemini + Groq</span>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-box">
+            <h4>Developer &amp; Coder</h4>
+            <p><strong>Ashwin Khare</strong><br />Class 8 Student<br />KV No. 1, Sagar</p>
+          </div>
+          <div class="about-box">
+            <h4>Concept &amp; Idea</h4>
+            <p><strong>Kanha</strong><br />Project Concept &amp; Ideation</p>
+          </div>
+          <div class="about-box">
+            <h4>Tech Stack</h4>
+            <p>HTML5, CSS3, Vanilla JS, Node.js Serverless (Vercel), Web Speech &amp; Camera APIs</p>
+          </div>
+          <div class="about-box">
+            <h4>Key Highlights</h4>
+            <p>100% Zero-Cost, 5 Indian Languages, 12+ Child Safety Gate, KV Directory, Live Search</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-note">Science Exhibition Edition</span>
+        <button id="closeAboutOk" type="button" class="primary-btn">Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Quick Login & 12+ Age Gate Modal -->
   <div id="profileModal" class="modal-backdrop" aria-hidden="true">
@@ -1134,7 +1299,7 @@
 
           <div class="setting-row">
             <label class="setting-label" for="profName">Your Name</label>
-            <input id="profName" class="field-input" type="text" placeholder="e.g., Ashwin / Sharma Sir" maxlength="40" required />
+            <input id="profName" class="field-input" type="text" placeholder="e.g., Ashwin Khare / Sharma Sir" maxlength="40" required />
           </div>
 
           <div class="field-grid">
@@ -1161,7 +1326,6 @@
         </div>
       </form>
 
-      <!-- Under-12 Access Restricted Screen -->
       <div id="ageBlockedView" class="age-blocked-view">
         <div class="age-blocked-icon">🚫</div>
         <h3>Access Restricted (12+ Only)</h3>
@@ -1294,6 +1458,10 @@
     const MEMORY_KEY = "believe_ai_memory_v1";
     const VOICE_KEY = "believe_ai_voice_v2";
     const LANG_KEY = "believe_ai_lang_v1";
+    const THEME_KEY = "believe_ai_theme_v1";
+
+    const CREATOR_RULE =
+      "CREATOR IDENTITY: If asked who made or coded you, clearly state that Ashwin Khare (Class 8 student) coded and built Believe AI, based on an idea by Kanha.";
 
     const QUIZ_TUTOR_RULE =
       "QUIZ MODE: Ask 5 Science MCQs (A-D) strictly ONE at a time. Check user's answer with 1-line reason, track score, ask next, and give Final Score/5 after Q5.";
@@ -1382,6 +1550,7 @@
     let profile = loadProfile();
     let memories = loadMemories();
     let voiceCfg = loadVoiceCfg();
+    let theme = loadTheme();
     let availableVoices = [];
     let isBusy = false;
     let isAgeLocked = false;
@@ -1412,11 +1581,18 @@
     const attachName = document.getElementById("attachName");
     const removeAttach = document.getElementById("removeAttach");
 
+    const themeBtn = document.getElementById("themeBtn");
+    const aboutBtn = document.getElementById("aboutBtn");
+    const aboutModal = document.getElementById("aboutModal");
+    const closeAboutModal = document.getElementById("closeAboutModal");
+    const closeAboutOk = document.getElementById("closeAboutOk");
+
     const historyBtn = document.getElementById("historyBtn");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const historyDrawer = document.getElementById("historyDrawer");
     const closeDrawerBtn = document.getElementById("closeDrawerBtn");
     const drawerNewChat = document.getElementById("drawerNewChat");
+    const exportChatBtn = document.getElementById("exportChatBtn");
     const historyList = document.getElementById("historyList");
     const clearHistoryBtn = document.getElementById("clearHistoryBtn");
     const drawerUserLabel = document.getElementById("drawerUserLabel");
@@ -1478,6 +1654,89 @@
       }
       return "https://believe-ai.vercel.app";
     }
+
+    /* Theme Toggle */
+    function loadTheme() {
+      try { return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch (_) { return "dark"; }
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "light" ? "🌙" : "☀️";
+      themeBtn.title = theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode";
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+
+    themeBtn.addEventListener("click", () => {
+      theme = theme === "light" ? "dark" : "light";
+      applyTheme();
+    });
+
+    /* About Modal */
+    function openAboutModal() {
+      aboutModal.classList.add("open");
+      aboutModal.setAttribute("aria-hidden", "false");
+    }
+
+    function hideAboutModal() {
+      aboutModal.classList.remove("open");
+      aboutModal.setAttribute("aria-hidden", "true");
+    }
+
+    aboutBtn.addEventListener("click", openAboutModal);
+    closeAboutModal.addEventListener("click", hideAboutModal);
+    closeAboutOk.addEventListener("click", hideAboutModal);
+    aboutModal.addEventListener("click", (e) => { if (e.target === aboutModal) hideAboutModal(); });
+
+    /* Full Chat Export to PDF / Print */
+    exportChatBtn.addEventListener("click", () => {
+      const msgs = getActiveMessages();
+      if (msgs.length === 0) {
+        alert("Export karne ke liye pehle koi chat start karein.");
+        return;
+      }
+      const session = getActiveSession();
+      const userLine = profile && !profile.guest ? `${profile.name} (${profile.age} yrs, ${profile.role})` : "Guest (12+)";
+      const rows = msgs.map((m) => {
+        const who = m.role === "user" ? "You" : "Believe AI";
+        const body = escapeHtml(m.text || "").replace(/\n/g, "<br>");
+        return `<div class="msg ${m.role}"><div class="who">${who}</div><div class="txt">${body}</div></div>`;
+      }).join("");
+
+      const win = window.open("", "_blank", "width=820,height=920");
+      if (!win) return;
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Believe AI Chat Export</title>
+          <style>
+            body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; padding: 36px; color: #0f172a; max-width: 780px; margin: 0 auto; }
+            .head { border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 22px; }
+            .head h1 { font-size: 26px; margin-bottom: 4px; color: #4338ca; }
+            .meta { font-size: 13px; color: #475569; }
+            .msg { margin-bottom: 16px; padding: 12px 15px; border-radius: 10px; border: 1px solid #e2e8f0; }
+            .msg.user { background: #eef2ff; }
+            .msg.model { background: #f8fafc; }
+            .who { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #4338ca; margin-bottom: 5px; }
+            .txt { font-size: 14px; line-height: 1.6; }
+            .foot { margin-top: 28px; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 12px; color: #64748b; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="head">
+            <h1>Believe AI — Chat Transcript</h1>
+            <div class="meta">Topic: ${escapeHtml(session?.title || "Chat")} • User: ${escapeHtml(userLine)} • ${new Date().toLocaleString("en-IN")}</div>
+          </div>
+          ${rows}
+          <div class="foot">Generated by Believe AI • Coded &amp; Built by Ashwin Khare (Class 8) | Concept by Kanha</div>
+          <script>setTimeout(() => window.print(), 250);<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      closeDrawer();
+    });
 
     function loadLang() {
       try {
@@ -1859,7 +2118,7 @@
             .url { font-size: 22px; font-weight: 700; color: #4338ca; margin-bottom: 28px; }
             .features { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; max-width: 640px; margin: 0 auto 36px; }
             .pill { border: 1.5px solid #cbd5e1; border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 600; color: #1e293b; }
-            .credit { font-size: 16px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 18px; max-width: 480px; margin: 0 auto; }
+            .credit { font-size: 16px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 18px; max-width: 520px; margin: 0 auto; }
           </style>
         </head>
         <body>
@@ -1874,9 +2133,9 @@
             <span class="pill">Voice Assistant</span>
             <span class="pill">Camera Diagram Solver</span>
             <span class="pill">Science Quiz Tutor</span>
-            <span class="pill">Chat History &amp; Memory</span>
+            <span class="pill">Chat History &amp; PDF Export</span>
           </div>
-          <div class="credit"><strong>Coded &amp; Built by Ashwin</strong> • Concept by Kanha</div>
+          <div class="credit"><strong>Coded &amp; Built by Ashwin Khare (Class 8)</strong> • Concept by Kanha</div>
         </body>
         </html>
       `);
@@ -2351,7 +2610,7 @@
         cleanAnswer,
         "",
         "-----------------------------------------",
-        "Generated by Believe AI (Coded by Ashwin | Idea by Kanha)"
+        "Generated by Believe AI (Coded by Ashwin Khare, Class 8 | Concept by Kanha)"
       ].join("\n");
 
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
@@ -2598,7 +2857,7 @@
           image: i >= recent.length - 2 && m.image ? m.image : undefined
         }));
 
-        const effectiveMemories = [...memories];
+        const effectiveMemories = [CREATOR_RULE, ...memories];
         const profileRule = buildProfileRule();
         if (profileRule) effectiveMemories.push(profileRule);
         if (quizMode) effectiveMemories.push(QUIZ_TUTOR_RULE);
@@ -2680,6 +2939,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeDrawer();
+        hideAboutModal();
         if (!isAgeLocked && profile) hideProfileModal();
         hideMemoryModal();
         hideVoiceModal();
@@ -2688,6 +2948,7 @@
       }
     });
 
+    applyTheme();
     saveVoiceCfg();
     updateProfileUI();
     applyLanguageUI();
