@@ -18,6 +18,7 @@
       --accent-hover: #818cf8;
       --user-bubble: #1e2638;
       --danger: #f43f5e;
+      --success: #34d399;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,7 +38,6 @@
       flex-direction: column;
     }
 
-    /* Minimal Top Navigation */
     .topbar {
       height: 60px;
       border-bottom: 1px solid var(--border);
@@ -56,13 +56,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
       gap: 10px;
     }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .brand-logo {
       width: 32px;
@@ -78,27 +75,18 @@
       flex-shrink: 0;
     }
 
-    .brand-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-name { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
 
-    .brand-name {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
 
-    .new-chat-btn {
+    .top-btn {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 13px;
-      font-size: 0.82rem;
+      padding: 7px 12px;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
@@ -107,13 +95,21 @@
       transition: 0.18s;
     }
 
-    .new-chat-btn:hover {
+    .top-btn:hover {
       color: var(--text);
       background: var(--surface);
       border-color: var(--border-strong);
     }
 
-    /* Main Scrollable Chat Container */
+    .mem-count {
+      background: rgba(99, 102, 241, 0.22);
+      color: #a5b4fc;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
     .chat-scroll {
       flex: 1;
       overflow-y: auto;
@@ -122,10 +118,7 @@
     }
 
     .chat-scroll::-webkit-scrollbar { width: 6px; }
-    .chat-scroll::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
-    }
+    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 99px; }
 
     .chat-inner {
       width: 100%;
@@ -137,12 +130,7 @@
       gap: 22px;
     }
 
-    /* Welcome State */
-    .welcome {
-      margin: auto 0;
-      text-align: center;
-      padding: 20px 0 36px;
-    }
+    .welcome { margin: auto 0; text-align: center; padding: 20px 0 36px; }
 
     .welcome-logo {
       width: 54px;
@@ -159,26 +147,9 @@
       box-shadow: 0 10px 30px rgba(99, 102, 241, 0.22);
     }
 
-    .welcome-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .welcome h1 {
-      font-size: 1.65rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-      color: var(--text);
-    }
-
-    .welcome p {
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 28px;
-    }
+    .welcome-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .welcome h1 { font-size: 1.65rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .welcome p { font-size: 0.92rem; color: var(--muted); margin-bottom: 28px; }
 
     .suggestions {
       display: grid;
@@ -207,21 +178,14 @@
       transform: translateY(-1px);
     }
 
-    /* Messages */
-    .msg {
-      display: flex;
-      gap: 12px;
-      animation: fadeIn 0.2s ease;
-    }
+    .msg { display: flex; gap: 12px; animation: fadeIn 0.2s ease; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg.user {
-      justify-content: flex-end;
-    }
+    .msg.user { justify-content: flex-end; }
 
     .msg.user .msg-body {
       max-width: 78%;
@@ -234,9 +198,7 @@
       word-break: break-word;
     }
 
-    .msg.bot {
-      align-items: flex-start;
-    }
+    .msg.bot { align-items: flex-start; }
 
     .bot-avatar {
       width: 28px;
@@ -253,12 +215,7 @@
       margin-top: 2px;
     }
 
-    .bot-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .bot-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .msg.bot .msg-body {
       flex: 1;
@@ -269,16 +226,11 @@
       word-break: break-word;
     }
 
-    .msg-body h3 {
-      font-size: 1.02rem;
-      font-weight: 600;
-      margin: 14px 0 6px;
-      color: #fff;
-    }
+    .msg-body h3 { font-size: 1.02rem; font-weight: 600; margin: 14px 0 6px; color: #fff; }
     .msg-body h3:first-child { margin-top: 0; }
     .msg-body p + p { margin-top: 10px; }
     .msg-body ul, .msg-body ol { margin: 8px 0 10px 22px; }
-    .msg-body li + li { margin-top: 5px; }
+    .msg-body li + li { margin-top: 6px; }
 
     .msg-body code {
       background: rgba(255, 255, 255, 0.07);
@@ -345,10 +297,15 @@
       transition: 0.15s;
     }
 
-    .copy-btn:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-      background: var(--surface);
+    .copy-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
+
+    .mem-pill {
+      font-size: 0.72rem;
+      color: var(--success);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 999px;
+      padding: 3px 9px;
     }
 
     .source-link {
@@ -366,18 +323,9 @@
       transition: 0.15s;
     }
 
-    .source-link:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
+    .source-link:hover { color: var(--text); border-color: var(--border-strong); }
 
-    /* Typing Indicator */
-    .typing {
-      display: inline-flex;
-      gap: 5px;
-      padding: 8px 2px;
-    }
-
+    .typing { display: inline-flex; gap: 5px; padding: 8px 2px; }
     .typing span {
       width: 6px;
       height: 6px;
@@ -393,7 +341,6 @@
       40% { opacity: 1; transform: scale(1); }
     }
 
-    /* Bottom Floating Composer */
     .composer-area {
       padding: 8px 16px 18px;
       background: linear-gradient(180deg, rgba(11, 13, 18, 0), var(--bg) 28%);
@@ -422,13 +369,7 @@
     }
 
     .attachment-bar.show { display: flex; }
-
-    .attachment-bar img {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      object-fit: cover;
-    }
+    .attachment-bar img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
 
     .attachment-name {
       font-size: 0.78rem;
@@ -482,18 +423,8 @@
 
     textarea::placeholder { color: var(--muted); }
 
-    .composer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .composer-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .composer-left { display: flex; align-items: center; gap: 8px; }
 
     .tool-btn {
       height: 34px;
@@ -511,11 +442,7 @@
       transition: 0.18s;
     }
 
-    .tool-btn:hover {
-      color: var(--text);
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-    }
+    .tool-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--border-strong); }
 
     .lang-select {
       height: 34px;
@@ -528,11 +455,6 @@
       font-weight: 500;
       cursor: pointer;
       outline: none;
-      transition: 0.18s;
-    }
-
-    .lang-select:hover, .lang-select:focus {
-      border-color: var(--border-strong);
     }
 
     .send-btn {
@@ -553,11 +475,137 @@
     .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .send-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
-    .disclaimer {
-      text-align: center;
-      font-size: 0.72rem;
-      color: #6b768f;
+    .disclaimer { text-align: center; font-size: 0.72rem; color: #6b768f; }
+
+    /* Memory / Train Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
     }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 82vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 { font-size: 1rem; font-weight: 600; }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-note { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+
+    .train-form { display: flex; gap: 8px; }
+
+    .train-input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .train-input:focus { border-color: var(--accent); }
+
+    .train-add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .train-add:hover { background: var(--accent-hover); }
+
+    .mem-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .mem-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .mem-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mem-del:hover { color: var(--danger); }
+
+    .mem-empty { text-align: center; font-size: 0.84rem; color: var(--muted); padding: 18px 0; }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .danger-btn {
+      background: rgba(244, 63, 94, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .danger-btn:hover { background: rgba(244, 63, 94, 0.22); }
 
     @media (max-width: 640px) {
       .suggestions { grid-template-columns: 1fr; }
@@ -578,9 +626,14 @@
           <span class="brand-name">Believe AI</span>
         </div>
 
-        <button id="clearBtn" type="button" class="new-chat-btn" title="Start a new chat">
-          + New Chat
-        </button>
+        <div class="top-actions">
+          <button id="memoryBtn" type="button" class="top-btn" title="View or train AI memory">
+            Memory <span id="memCount" class="mem-count">0</span>
+          </button>
+          <button id="clearBtn" type="button" class="top-btn" title="Start a new chat">
+            + New Chat
+          </button>
+        </div>
       </div>
     </header>
 
@@ -622,13 +675,37 @@
           </div>
         </form>
 
-        <div class="disclaimer">Believe AI • Live Web Search Enabled</div>
+        <div class="disclaimer">Believe AI • Live Web Search &amp; Adaptive Memory</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory & Training Modal -->
+  <div id="memoryModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>AI Memory &amp; Training</h2>
+        <button id="closeMemModal" type="button" class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">
+          Believe AI aapki chats se important facts, pasand aur corrections apne aap yaad rakhta hai (+ New Chat ke baad bhi). Aap yahan khud bhi naye rules ya facts add kar sakte hain.
+        </p>
+        <form id="trainForm" class="train-form">
+          <input id="trainInput" class="train-input" type="text" placeholder="Jaise: Hamesha short bullet points mein jawab do..." maxlength="180" />
+          <button type="submit" class="train-add">Train</button>
+        </form>
+        <div id="memList" class="mem-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="clearAllMem" type="button" class="danger-btn">Clear All Memory</button>
       </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = "believe_ai_pro_state_v2";
+    const MEMORY_KEY = "believe_ai_memory_v1";
 
     const UI_TEXT = {
       hinglish: {
@@ -689,6 +766,7 @@
     };
 
     let state = loadState();
+    let memories = loadMemories();
     let isBusy = false;
     let pendingImage = null;
 
@@ -705,6 +783,15 @@
     const attachThumb = document.getElementById("attachThumb");
     const attachName = document.getElementById("attachName");
     const removeAttach = document.getElementById("removeAttach");
+
+    const memoryBtn = document.getElementById("memoryBtn");
+    const memCount = document.getElementById("memCount");
+    const memoryModal = document.getElementById("memoryModal");
+    const closeMemModal = document.getElementById("closeMemModal");
+    const trainForm = document.getElementById("trainForm");
+    const trainInput = document.getElementById("trainInput");
+    const memList = document.getElementById("memList");
+    const clearAllMem = document.getElementById("clearAllMem");
 
     function loadState() {
       try {
@@ -738,6 +825,101 @@
       } catch (_) {}
     }
 
+    function loadMemories() {
+      try {
+        const raw = localStorage.getItem(MEMORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string" && x.trim()) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveMemories() {
+      try {
+        localStorage.setItem(MEMORY_KEY, JSON.stringify(memories.slice(-30)));
+      } catch (_) {}
+      memCount.textContent = memories.length;
+    }
+
+    function addMemories(items) {
+      let added = false;
+      for (const raw of items || []) {
+        const clean = String(raw || "").trim();
+        if (!clean) continue;
+        const exists = memories.some((m) => m.toLowerCase() === clean.toLowerCase());
+        if (!exists) {
+          memories.push(clean);
+          added = true;
+        }
+      }
+      if (memories.length > 30) memories = memories.slice(-30);
+      if (added) {
+        saveMemories();
+        renderMemoryList();
+      }
+      return added;
+    }
+
+    function renderMemoryList() {
+      memCount.textContent = memories.length;
+      if (memories.length === 0) {
+        memList.innerHTML = `<div class="mem-empty">Abhi koi memory save nahi hai. Chat karein ya upar se kuch train karein.</div>`;
+        return;
+      }
+      memList.innerHTML = memories
+        .map(
+          (m, i) => `
+            <div class="mem-item">
+              <span>${escapeHtml(m)}</span>
+              <button type="button" class="mem-del" data-del-mem="${i}" title="Delete">×</button>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function openMemoryModal() {
+      renderMemoryList();
+      memoryModal.classList.add("open");
+      memoryModal.setAttribute("aria-hidden", "false");
+      trainInput.focus();
+    }
+
+    function hideMemoryModal() {
+      memoryModal.classList.remove("open");
+      memoryModal.setAttribute("aria-hidden", "true");
+    }
+
+    memoryBtn.addEventListener("click", openMemoryModal);
+    closeMemModal.addEventListener("click", hideMemoryModal);
+    memoryModal.addEventListener("click", (e) => {
+      if (e.target === memoryModal) hideMemoryModal();
+    });
+
+    trainForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = trainInput.value.trim();
+      if (!val) return;
+      addMemories([val]);
+      trainInput.value = "";
+    });
+
+    memList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-mem]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.delMem);
+      memories.splice(idx, 1);
+      saveMemories();
+      renderMemoryList();
+    });
+
+    clearAllMem.addEventListener("click", () => {
+      memories = [];
+      saveMemories();
+      renderMemoryList();
+    });
+
     function applyLanguageUI() {
       const cfg = UI_TEXT[state.language] || UI_TEXT.hinglish;
       langSelect.value = state.language;
@@ -752,6 +934,13 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatInline(line) {
+      return line
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^\w*])\*([^\s*][^*\n]*?[^\s*]|[^\s*])\*(?!\*)/g, "$1<em>$2</em>");
+    }
+
     function formatMarkdown(text) {
       const codeBlocks = [];
       let safe = escapeHtml(text);
@@ -764,10 +953,6 @@
         return `@@CODEBLOCK_${idx}@@`;
       });
 
-      safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
-      safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      safe = safe.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-
       const lines = safe.split("\n");
       let html = "";
       let inUl = false;
@@ -778,30 +963,30 @@
         if (inOl) { html += "</ol>"; inOl = false; }
       };
 
-      for (const line of lines) {
-        const headingMatch = line.match(/^#{1,3}\s+(.*)$/);
-        const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
-        const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
+      for (const rawLine of lines) {
+        const headingMatch = rawLine.match(/^#{1,3}\s+(.*)$/);
+        const ulMatch = rawLine.match(/^\s*[-*•]\s+(.*)$/);
+        const olMatch = rawLine.match(/^\s*\d+\.\s+(.*)$/);
 
         if (headingMatch) {
           closeLists();
-          html += `<h3>${headingMatch[1]}</h3>`;
+          html += `<h3>${formatInline(headingMatch[1])}</h3>`;
         } else if (ulMatch) {
           if (inOl) { html += "</ol>"; inOl = false; }
           if (!inUl) { html += "<ul>"; inUl = true; }
-          html += `<li>${ulMatch[1]}</li>`;
+          html += `<li>${formatInline(ulMatch[1])}</li>`;
         } else if (olMatch) {
           if (inUl) { html += "</ul>"; inUl = false; }
           if (!inOl) { html += "<ol>"; inOl = true; }
-          html += `<li>${olMatch[1]}</li>`;
-        } else if (line.trim() === "") {
+          html += `<li>${formatInline(olMatch[1])}</li>`;
+        } else if (rawLine.trim() === "") {
           closeLists();
-        } else if (line.trim().startsWith("@@CODEBLOCK_")) {
+        } else if (rawLine.trim().startsWith("@@CODEBLOCK_")) {
           closeLists();
-          html += line.trim();
+          html += rawLine.trim();
         } else {
           closeLists();
-          html += `<p>${line}</p>`;
+          html += `<p>${formatInline(rawLine)}</p>`;
         }
       }
       closeLists();
@@ -866,6 +1051,9 @@
           const footer = document.createElement("div");
           footer.className = "bot-footer";
           let footerHtml = `<button type="button" class="copy-btn" data-copy-msg="${idx}">Copy</button>`;
+          if (m.learned) {
+            footerHtml += `<span class="mem-pill">Memory updated</span>`;
+          }
           if (Array.isArray(m.sources) && m.sources.length > 0) {
             footerHtml += m.sources
               .map((s) => `<a class="source-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a>`)
@@ -1018,7 +1206,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             history: recentHistory,
-            language: state.language
+            language: state.language,
+            memories
           })
         });
 
@@ -1027,16 +1216,19 @@
 
         if (!res.ok) throw new Error(data.error || `Server error (${res.status})`);
 
+        const learned = addMemories(data.newMemories);
+
         state.messages.push({
           role: "model",
-          text: data.reply || "No response received.",
-          sources: Array.isArray(data.sources) ? data.sources : []
+          text: data.reply || "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.",
+          sources: Array.isArray(data.sources) ? data.sources : [],
+          learned
         });
-      } catch (err) {
+      } catch (_) {
         removeTyping();
         state.messages.push({
           role: "model",
-          text: `**Connection Error:** ${err.message}`
+          text: "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye."
         });
       } finally {
         saveState();
@@ -1080,6 +1272,7 @@
     });
 
     applyLanguageUI();
+    renderMemoryList();
     renderChat();
   </script>
 </body>
