@@ -13,18 +13,31 @@ const LANGUAGE_RULES = {
 
 let cachedModels = null;
 
-function scoreModel(id) {
+function needsLiveSearch(text) {
+  return /\b(latest|news|today|current|now|price|cost|release|released|launch|launched|update|score|match|weather|winner|election|2025|2026|2027|gta\s*6|iphone|aaj|abhi|taza|taaza|kab|khabar|kitna|rate|box\s*office|ott|who\s+is\s+the\s+(pm|president|ceo|cm))\b|ताज़ा|आज|कब|रिलीज़|लॉन्च|कीमत|न्यूज़|ताजी|সর্বশেষ|আজ/i.test(
+    text || ""
+  );
+}
+
+function scoreGemini(id) {
   let s = 0;
-  if (/gemini-2\.5-flash(?!-lite)/i.test(id)) s += 70;
+  if (/gemini-2\.5-flash-lite/i.test(id)) s += 75;
+  else if (/flash-lite/i.test(id)) s += 70;
   else if (/gemini-3.*flash/i.test(id)) s += 65;
-  else if (/flash-lite/i.test(id)) s += 55;
+  else if (/gemini-2\.5-flash/i.test(id)) s += 60;
   else if (/flash/i.test(id)) s += 50;
-  else if (/pro/i.test(id)) s += 35;
-  else if (/gemma-3/i.test(id)) s += 20;
+  else if (/pro/i.test(id)) s += 30;
 
   if (/exp|thinking/i.test(id)) s -= 15;
-  if (/preview/i.test(id)) s -= 4;
+  if (/preview/i.test(id)) s -= 3;
   return s;
+}
+
+function scoreGemma(id) {
+  if (/27b/i.test(id)) return 30;
+  if (/12b/i.test(id)) return 20;
+  if (/4b/i.test(id)) return 10;
+  return 5;
 }
 
 async function getAvailableModels(apiKey) {
@@ -35,24 +48,34 @@ async function getAvailableModels(apiKey) {
     );
     const data = await res.json();
     const blocked =
-      /embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research|aqa|vision|nano|learnlm|^gemini-1\./i;
+      /embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research|aqa|vision|nano|learnlm|^gemini-1\.|^gemini-2\.0/i;
 
-    const list = (data.models || [])
+    const all = (data.models || [])
       .filter(
         (m) =>
           Array.isArray(m.supportedGenerationMethods) &&
           m.supportedGenerationMethods.includes("generateContent")
       )
       .map((m) => m.name.replace(/^models\//, ""))
-      .filter((id) => !blocked.test(id))
-      .sort((a, b) => scoreModel(b) - scoreModel(a));
+      .filter((id) => !blocked.test(id));
 
-    if (list.length > 0) {
-      cachedModels = list.slice(0, 5);
+    const geminis = all
+      .filter((id) => /^gemini/i.test(id))
+      .sort((a, b) => scoreGemini(b) - scoreGemini(a))
+      .slice(0, 3);
+
+    const gemmas = all
+      .filter((id) => /^gemma-3/i.test(id))
+      .sort((a, b) => scoreGemma(b) - scoreGemma(a))
+      .slice(0, 2);
+
+    const combined = [...geminis, ...gemmas];
+    if (combined.length > 0) {
+      cachedModels = combined;
       return cachedModels;
     }
   } catch (_) {}
-  return ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemma-3-27b-it"];
+  return ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemma-3-27b-it", "gemma-3-12b-it"];
 }
 
 function extractSources(data) {
@@ -136,7 +159,7 @@ module.exports = async function handler(req, res) {
       "If anyone asks who made or created you, clearly and politely state that Ashwin coded and built you, based on an idea by Kanha.",
       "Never claim to be created by Google, OpenAI, or any other company.",
       `Today's exact current date is ${todayIST}. Always treat this as the present day. Never refer to past dates (such as 2025) as the future.`,
-      "Use Google Search whenever a question involves current events, release dates (games, movies, gadgets), news, prices, or live facts so your answer is accurate and up to date.",
+      "Use Google Search when available for current events, release dates, news, prices, or live facts so your answer stays accurate.",
       "Maintain a calm, respectful, clear, and well-structured professional tone. Do not use anime tropes, roasting, sarcasm, or unnecessary emojis.",
       langRule
     ].join("\n");
@@ -170,26 +193,35 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: "No valid user message found." });
     }
 
-    const hasImage = contents.some((c) => c.parts.some((p) => p.inline_data));
-    let models = await getAvailableModels(apiKey);
-    if (hasImage) {
-      const visionFirst = models.filter((m) => /^gemini/i.test(m));
-      const others = models.filter((m) => !/^gemini/i.test(m));
-      models = [...visionFirst, ...others];
-    }
+    const lastUserText =
+      [...history].reverse().find((m) => m.role === "user")?.text || "";
+    const wantSearch = needsLiveSearch(lastUserText);
 
+    const models = await getAvailableModels(apiKey);
     let lastStatus = 503;
     let lastError = "Servers are currently busy. Please try again shortly.";
 
     for (const modelId of models) {
       const isGemini = /^gemini/i.test(modelId);
+      const trySearch = isGemini && wantSearch;
 
-      // Try Gemini with live Google Search first
-      let { apiRes, data } = await callModel(apiKey, modelId, contents, systemPrompt, isGemini);
+      let { apiRes, data } = await callModel(
+        apiKey,
+        modelId,
+        contents,
+        systemPrompt,
+        trySearch
+      );
 
-      // If search tool is unsupported on this model, retry cleanly without tool
-      if (!apiRes.ok && isGemini && apiRes.status === 400) {
-        ({ apiRes, data } = await callModel(apiKey, modelId, contents, systemPrompt, false));
+      // Agar search tool par quota (429) ya 400 aaye, toh turant bina search ke retry karo
+      if (!apiRes.ok && trySearch && apiRes.status !== 401 && apiRes.status !== 403) {
+        ({ apiRes, data } = await callModel(
+          apiKey,
+          modelId,
+          contents,
+          systemPrompt,
+          false
+        ));
       }
 
       if (apiRes.ok) {
@@ -207,6 +239,12 @@ module.exports = async function handler(req, res) {
       lastStatus = apiRes.status;
       lastError = data?.error?.message || lastError;
       if (apiRes.status === 401 || apiRes.status === 403) break;
+    }
+
+    if (lastStatus === 429) {
+      return res.status(429).json({
+        error: "Free API limit thodi der ke liye full ho gayi hai. 1 minute baad dobara try karo."
+      });
     }
 
     return res.status(lastStatus).json({ error: lastError });
