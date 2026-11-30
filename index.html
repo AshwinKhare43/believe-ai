@@ -3,368 +3,297 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Believe AI — By Ashwin &amp; Kanha</title>
+  <title>Believe AI</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
-      --bg: #07080f;
-      --panel: #0e111d;
-      --panel-2: #14192a;
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
       --border: rgba(255, 255, 255, 0.08);
-      --text: #edf1ff;
-      --muted: #8b95b5;
-      --accent: #00e5ff;
-      --accent-2: #7c3aed;
-      --glow: rgba(0, 229, 255, 0.28);
-      --danger: #ff3b6b;
-      --online: #22c55e;
-      --radius: 16px;
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5fa;
+      --muted: #94a0b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --user-bubble: #1e2638;
+      --danger: #f43f5e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       height: 100%;
-      background:
-        radial-gradient(circle at 12% 10%, var(--glow), transparent 36%),
-        radial-gradient(circle at 88% 90%, rgba(124, 58, 237, 0.18), transparent 40%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
       overflow: hidden;
-      transition: background 0.35s ease;
     }
 
     .app {
-      max-width: 980px;
       height: 100dvh;
-      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      padding: 12px;
-      gap: 10px;
     }
 
-    .header {
-      background: rgba(14, 17, 29, 0.85);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
+    /* Minimal Top Navigation */
+    .topbar {
+      height: 60px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 13, 18, 0.85);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 820px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), 0 0 24px -10px var(--glow);
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: #10162e;
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
       overflow: hidden;
       display: grid;
       place-items: center;
-      box-shadow: 0 0 18px var(--glow);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #fff;
       flex-shrink: 0;
     }
 
-    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-info { min-width: 0; }
-    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .title {
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #ffffff, var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    .badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      color: var(--online);
-      margin-top: 2px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--online);
-      box-shadow: 0 0 10px var(--online);
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.55; }
-    }
-
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-    .vibe-select, .icon-btn {
-      background: var(--panel-2);
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text);
+    }
+
+    .new-chat-btn {
+      background: transparent;
+      color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
-      transition: 0.2s;
-    }
-
-    .vibe-select:hover, .icon-btn:hover {
-      border-color: var(--accent);
-      box-shadow: 0 0 12px -4px var(--glow);
-    }
-
-    .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-
-    .modes {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .modes::-webkit-scrollbar { display: none; }
-
-    .mode-btn {
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-      background: rgba(14, 17, 29, 0.75);
-      color: var(--muted);
       padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.18s;
     }
 
-    .mode-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
-
-    .mode-btn.active {
-      color: #07080f;
-      background: var(--accent);
-      border-color: var(--accent);
-      box-shadow: 0 0 16px -2px var(--glow);
+    .new-chat-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border-strong);
     }
 
-    .chat-box {
+    /* Main Scrollable Chat Container */
+    .chat-scroll {
       flex: 1;
       overflow-y: auto;
-      background: rgba(14, 17, 29, 0.65);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 24px 16px;
       scroll-behavior: smooth;
     }
 
-    .chat-box::-webkit-scrollbar { width: 6px; }
-    .chat-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
-
-    .welcome {
-      margin: auto;
-      text-align: center;
-      max-width: 560px;
-      padding: 26px 20px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, rgba(20, 25, 42, 0.85), rgba(14, 17, 29, 0.75));
-      border: 1px solid var(--border);
-      box-shadow: 0 0 36px -14px var(--glow);
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
     }
 
-    .welcome h2 { font-size: 1.25rem; margin-bottom: 8px; color: #fff; }
-    .welcome p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 18px; }
-    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .chat-inner {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
 
-    .chip {
-      background: rgba(255, 255, 255, 0.04);
+    /* Welcome State */
+    .welcome {
+      margin: auto 0;
+      text-align: center;
+      padding: 20px 0 36px;
+    }
+
+    .welcome-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      margin: 0 auto 18px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.22);
+    }
+
+    .welcome-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .welcome h1 {
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .welcome p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .suggestions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .suggestion {
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.8rem;
+      padding: 13px 15px;
+      border-radius: 13px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      text-align: left;
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.18s;
     }
 
-    .chip:hover {
-      border-color: var(--accent);
-      background: rgba(255, 255, 255, 0.08);
+    .suggestion:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
       transform: translateY(-1px);
     }
 
+    /* Messages */
     .msg {
       display: flex;
-      flex-direction: column;
-      max-width: 84%;
-      gap: 5px;
-      animation: fadeUp 0.2s ease;
+      gap: 12px;
+      animation: fadeIn 0.2s ease;
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg.user { align-self: flex-end; align-items: flex-end; }
-    .msg.bot { align-self: flex-start; align-items: flex-start; }
-
-    .msg-meta {
-      font-size: 0.7rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 4px;
+    .msg.user {
+      justify-content: flex-end;
     }
 
-    .bubble {
-      padding: 12px 15px;
-      border-radius: 16px;
-      font-size: 0.93rem;
+    .msg.user .msg-body {
+      max-width: 78%;
+      background: var(--user-bubble);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 18px 18px 4px 18px;
+      font-size: 0.95rem;
       line-height: 1.55;
       word-break: break-word;
     }
 
-    .msg.user .bubble {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06070d;
+    .msg.bot {
+      align-items: flex-start;
+    }
+
+    .bot-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bot-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .msg.bot .msg-body {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.95rem;
+      line-height: 1.68;
+      color: #e7ecf7;
+      word-break: break-word;
+    }
+
+    .msg-body h3 {
+      font-size: 1.02rem;
       font-weight: 600;
-      border-bottom-right-radius: 4px;
+      margin: 14px 0 6px;
+      color: #fff;
     }
+    .msg-body h3:first-child { margin-top: 0; }
+    .msg-body p + p { margin-top: 10px; }
+    .msg-body ul, .msg-body ol { margin: 8px 0 10px 22px; }
+    .msg-body li + li { margin-top: 5px; }
 
-    .msg.bot .bubble {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-    }
-
-    .bubble p + p { margin-top: 8px; }
-    .bubble ul, .bubble ol { margin: 8px 0 8px 20px; }
-    .bubble li + li { margin-top: 4px; }
-    .bubble code {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 1px 6px;
+    .msg-body code {
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
       border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: 0.85em;
-      color: var(--accent);
+      color: #93c5fd;
     }
-
-    .user-img {
-      max-width: 240px;
-      max-height: 220px;
-      border-radius: 10px;
-      display: block;
-      margin-bottom: 6px;
-      object-fit: cover;
-      border: 1px solid rgba(0, 0, 0, 0.2);
-    }
-
-    .gen-img-wrap {
-      width: 100%;
-      max-width: 420px;
-      border-radius: 12px;
-      overflow: hidden;
-      margin-top: 8px;
-      border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.35);
-      cursor: zoom-in;
-    }
-
-    .gen-img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .img-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-
-    .img-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 5px 11px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: 0.2s;
-    }
-    .img-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .img-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-
-    .img-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 6, 12, 0.88);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .img-modal.open { display: flex; }
-
-    .img-modal-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      max-width: 92vw;
-    }
-
-    .modal-img-wrap img {
-      max-width: min(88vw, 680px);
-      max-height: 76vh;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
-      display: block;
-    }
-
-    .img-modal-actions { display: flex; gap: 10px; }
 
     .code-wrap {
-      margin: 10px 0;
-      background: #070912;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
+      margin: 12px 0;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       overflow: hidden;
     }
 
@@ -372,61 +301,119 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 10px;
-      background: rgba(255, 255, 255, 0.04);
-      font-size: 0.72rem;
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
     .code-wrap pre {
-      padding: 10px 12px;
+      padding: 12px 14px;
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      color: #dbe7ff;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #e2e8f0;
     }
 
-    .copy-mini {
+    .user-img {
+      max-width: 240px;
+      max-height: 220px;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 8px;
+      object-fit: cover;
+    }
+
+    .bot-footer {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .copy-btn {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 0.68rem;
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
       cursor: pointer;
+      transition: 0.15s;
     }
-    .copy-mini:hover { color: var(--accent); border-color: var(--accent); }
 
-    .typing-wrap { display: inline-flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--muted); }
-    .typing { display: inline-flex; gap: 5px; padding: 4px 2px; }
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .source-link {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      text-decoration: none;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+
+    .source-link:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Typing Indicator */
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      padding: 8px 2px;
+    }
+
     .typing span {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--accent);
-      animation: bounce 1.1s infinite ease-in-out;
+      background: var(--muted);
+      animation: pulse 1.2s infinite ease-in-out;
     }
     .typing span:nth-child(2) { animation-delay: 0.16s; }
     .typing span:nth-child(3) { animation-delay: 0.32s; }
 
-    @keyframes bounce {
-      0%, 80%, 100% { transform: scale(0.55); opacity: 0.4; }
-      40% { transform: scale(1); opacity: 1; }
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
     }
 
-    .composer-wrap {
-      position: relative;
+    /* Bottom Floating Composer */
+    .composer-area {
+      padding: 8px 16px 18px;
+      background: linear-gradient(180deg, rgba(11, 13, 18, 0), var(--bg) 28%);
+      flex-shrink: 0;
+    }
+
+    .composer-inner {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .attachment-bar {
       display: none;
       align-items: center;
       gap: 10px;
-      background: rgba(20, 25, 42, 0.92);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 6px 10px;
@@ -437,8 +424,8 @@
     .attachment-bar.show { display: flex; }
 
     .attachment-bar img {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: 8px;
       object-fit: cover;
     }
@@ -446,277 +433,257 @@
     .attachment-name {
       font-size: 0.78rem;
       color: var(--text);
-      max-width: 200px;
+      max-width: 220px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .remove-attach {
-      background: rgba(255, 59, 107, 0.18);
+      background: rgba(244, 63, 94, 0.15);
       color: var(--danger);
       border: none;
       border-radius: 50%;
-      width: 24px;
-      height: 24px;
-      font-weight: 800;
+      width: 22px;
+      height: 22px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .plus-menu {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 0;
-      background: #14192a;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 6px;
-      display: none;
+    .composer-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 12px 14px 10px;
+      display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-width: 190px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      z-index: 30;
-    }
-
-    .plus-menu.open { display: flex; }
-
-    .plus-item {
-      background: transparent;
-      border: none;
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
       gap: 10px;
-      transition: 0.15s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .plus-item:hover { background: rgba(255, 255, 255, 0.08); color: var(--accent); }
-
-    .composer {
-      background: rgba(14, 17, 29, 0.9);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
-    .composer:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 18px -6px var(--glow);
-    }
-
-    .plus-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 1.4rem;
-      line-height: 1;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: 0.2s;
-    }
-
-    .plus-btn:hover, .plus-btn.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(0, 229, 255, 0.1);
+    .composer-box:focus-within {
+      border-color: rgba(129, 140, 248, 0.55);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
     }
 
     textarea {
-      flex: 1;
+      width: 100%;
       background: transparent;
       border: none;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       resize: none;
       outline: none;
-      max-height: 140px;
-      line-height: 1.45;
-      padding: 6px 4px;
+      max-height: 160px;
+      line-height: 1.5;
+      padding: 2px 4px;
     }
 
     textarea::placeholder { color: var(--muted); }
 
-    .send-btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06070d;
-      border: none;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-weight: 800;
-      font-size: 0.85rem;
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .composer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.18s;
+    }
+
+    .tool-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .lang-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      transition: 0.18s;
+    }
+
+    .lang-select:hover, .lang-select:focus {
+      border-color: var(--border-strong);
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: 0.18s;
       flex-shrink: 0;
     }
 
-    .send-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
-    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .send-btn:hover { background: var(--accent-hover); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .send-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #6b768f;
+    }
 
     @media (max-width: 640px) {
-      .app { padding: 8px; }
-      .header { flex-wrap: wrap; padding: 10px 12px; }
-      .header-actions { width: 100%; justify-content: space-between; }
-      .vibe-select { flex: 1; }
-      .msg { max-width: 92%; }
+      .suggestions { grid-template-columns: 1fr; }
+      .welcome h1 { font-size: 1.35rem; }
+      .msg.user .msg-body { max-width: 88%; }
+      .tool-btn span { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="header">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <img src="logo.png" alt="Believe AI" />
-        </div>
-        <div class="brand-info">
-          <div class="title-row">
-            <span class="title">BELIEVE AI</span>
-            <span class="badge">By Ashwin &amp; Kanha</span>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <img src="logo.png" alt="Believe AI" onerror="this.remove();" />
           </div>
-          <div class="status"><span class="dot"></span>ONLINE</div>
+          <span class="brand-name">Believe AI</span>
         </div>
-      </div>
 
-      <div class="header-actions">
-        <select id="vibeSelect" class="vibe-select" title="Personality Vibe">
-          <option value="balanced">Vibe: Balanced</option>
-          <option value="anime">Vibe: Anime Rival</option>
-          <option value="sarcastic">Vibe: Sarcastic</option>
-          <option value="serious">Vibe: Dead Serious</option>
-        </select>
-        <button id="clearBtn" class="icon-btn danger" title="Clear chat">Clear</button>
+        <button id="clearBtn" type="button" class="new-chat-btn" title="Start a new chat">
+          + New Chat
+        </button>
       </div>
     </header>
 
-    <nav class="modes" id="modeBar" aria-label="AI Modes">
-      <button class="mode-btn active" data-mode="auto">⚡ Auto</button>
-      <button class="mode-btn" data-mode="gaming">🎮 Gaming Buddy</button>
-      <button class="mode-btn" data-mode="study">📚 Study Helper</button>
-      <button class="mode-btn" data-mode="tech">💻 Tech Guru</button>
-      <button class="mode-btn" data-mode="roaster">🔥 Roaster</button>
-      <button class="mode-btn" data-mode="image">🎨 Image Gen</button>
-    </nav>
+    <main id="chatScroll" class="chat-scroll">
+      <div id="chatBox" class="chat-inner"></div>
+    </main>
 
-    <main id="chatBox" class="chat-box"></main>
+    <div class="composer-area">
+      <div class="composer-inner">
+        <div id="attachmentBar" class="attachment-bar">
+          <img id="attachThumb" src="" alt="Preview" />
+          <span id="attachName" class="attachment-name"></span>
+          <button id="removeAttach" type="button" class="remove-attach" title="Remove">×</button>
+        </div>
 
-    <div class="composer-wrap">
-      <div id="attachmentBar" class="attachment-bar">
-        <img id="attachThumb" src="" alt="Preview" />
-        <span id="attachName" class="attachment-name"></span>
-        <button id="removeAttach" type="button" class="remove-attach" title="Remove photo">×</button>
-      </div>
+        <input type="file" id="imageInput" accept="image/*" hidden />
 
-      <div id="plusMenu" class="plus-menu">
-        <button type="button" id="uploadPhotoBtn" class="plus-item">📷 Upload Photo</button>
-        <button type="button" id="createImgBtn" class="plus-item">🎨 Create Image</button>
-      </div>
+        <form id="composer" class="composer-box">
+          <textarea id="promptInput" rows="1" placeholder="Ask Believe AI anything..."></textarea>
 
-      <input type="file" id="imageInput" accept="image/*" hidden />
+          <div class="composer-bar">
+            <div class="composer-left">
+              <button id="plusBtn" type="button" class="tool-btn" title="Upload photo for analysis">
+                <strong>+</strong> <span>Attach</span>
+              </button>
 
-      <form id="composer" class="composer">
-        <button id="plusBtn" type="button" class="plus-btn" title="Attach or Create">+</button>
-        <textarea id="promptInput" rows="1" placeholder="Mission batao... (Enter to send)"></textarea>
-        <button id="sendBtn" type="submit" class="send-btn">SEND ⚡</button>
-      </form>
-    </div>
-  </div>
+              <select id="langSelect" class="lang-select" title="Response Language">
+                <option value="hinglish">Hinglish</option>
+                <option value="english">English</option>
+                <option value="hindi">हिन्दी (Hindi)</option>
+                <option value="marathi">मराठी (Marathi)</option>
+                <option value="bengali">বাংলা (Bengali)</option>
+              </select>
+            </div>
 
-  <div id="imgModal" class="img-modal" aria-hidden="true">
-    <div class="img-modal-box">
-      <div class="modal-img-wrap">
-        <img id="modalImg" src="" alt="Full View" />
-      </div>
-      <div class="img-modal-actions">
-        <button type="button" id="modalDownload" class="img-btn">⬇ Download</button>
-        <button type="button" id="modalClose" class="img-btn danger">✕ Close</button>
+            <button id="sendBtn" type="submit" class="send-btn" title="Send message">
+              <svg viewBox="0 0 24 24"><path d="M12 4l-7 7h4.5v9h5v-9H19l-7-7z"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="disclaimer">Believe AI • Live Web Search Enabled</div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "believe_ai_public_state_v1";
+    const STORAGE_KEY = "believe_ai_pro_state_v2";
 
-    const MODE_CONFIG = {
-      auto: {
-        accent: "#00e5ff",
-        accent2: "#7c3aed",
-        glow: "rgba(0, 229, 255, 0.28)",
-        chips: [
-          "Minecraft survival pro tips do",
-          "Photosynthesis simple mein samjhao",
-          "Under ₹20k best gaming phone?",
-          "Mujhe ek tagda roast do"
+    const UI_TEXT = {
+      hinglish: {
+        heading: "Main aapki kya madad kar sakta hoon?",
+        sub: "Koi bhi sawaal poochhein, photo upload karein ya live updates jaanein.",
+        placeholder: "Believe AI se kuch bhi poochhein...",
+        suggestions: [
+          "GTA 6 release date ka latest update kya hai?",
+          "Python mein data analysis kaise start karein?",
+          "Class 10 Science ke important topics short mein samjhao",
+          "Ek professional email likh kar do leave ke liye"
         ]
       },
-      gaming: {
-        accent: "#22d3ee",
-        accent2: "#2563eb",
-        glow: "rgba(34, 211, 238, 0.30)",
-        chips: [
-          "Minecraft PvP God loadout batao",
-          "Blox Fruits fast level up strat?",
-          "Chess mein opening trap sikhao",
-          "Clutch karne ka pro mindset kya hai?"
+      english: {
+        heading: "How can I help you today?",
+        sub: "Ask anything, upload an image for analysis, or check live updates.",
+        placeholder: "Ask Believe AI anything...",
+        suggestions: [
+          "What is the latest update on GTA 6 release date?",
+          "Give me a beginner roadmap for Python and SQL",
+          "Explain quantum computing in simple terms",
+          "Draft a concise professional email for a project update"
         ]
       },
-      study: {
-        accent: "#34d399",
-        accent2: "#059669",
-        glow: "rgba(52, 211, 153, 0.28)",
-        chips: [
-          "Newton's 3 laws short mein samjhao",
-          "Algebra quadratic formula trick do",
-          "Exam se 1 din pehle revision plan",
-          "Tenses table simple Hinglish mein"
+      hindi: {
+        heading: "मैं आपकी क्या मदद कर सकता हूँ?",
+        sub: "कोई भी सवाल पूछें, फोटो अपलोड करें या ताज़ा जानकारी पाएं।",
+        placeholder: "Believe AI से कुछ भी पूछें...",
+        suggestions: [
+          "GTA 6 की रिलीज़ डेट का ताज़ा अपडेट क्या है?",
+          "परीक्षा की तैयारी के लिए एक स्मार्ट टाइमटेबल बनाओ",
+          "आर्टिफिशियल इंटेलिजेंस कैसे काम करता है?",
+          "ऑफिस के लिए एक प्रोफेशनल ईमेल लिखो"
         ]
       },
-      tech: {
-        accent: "#a78bfa",
-        accent2: "#6d28d9",
-        glow: "rgba(167, 139, 250, 0.30)",
-        chips: [
-          "OIS vs EIS camera difference?",
-          "Windows PC fast karne ke 5 steps",
-          "Snapdragon vs Dimensity kaunsa best?",
-          "Free video editing apps without watermark"
+      marathi: {
+        heading: "मी तुम्हाला कशी मदत करू शकतो?",
+        sub: "कोणताही प्रश्न विचारा, फोटो अपलोड करा किंवा ताजी माहिती मिळवा.",
+        placeholder: "Believe AI ला काहीही विचारा...",
+        suggestions: [
+          "GTA 6 च्या रिलीझ डेटबद्दल ताजी माहिती काय आहे?",
+          "पायथन प्रोग्रामिंग शिकण्याची सोपी पद्धत सांगा",
+          "अभ्यासाचे नियोजन कसे करावे?",
+          "नोकरीसाठी एक प्रोफेशनल ईमेल लिहा"
         ]
       },
-      roaster: {
-        accent: "#ff3b6b",
-        accent2: "#ea580c",
-        glow: "rgba(255, 59, 107, 0.30)",
-        chips: [
-          "Main apne aap ko pro gamer samajhta hoon, roast me",
-          "Kal se padhai pakka shuru karunga",
-          "Mera friend hamesha late aata hai, roast line do",
-          "Ek anime style reality check do"
-        ]
-      },
-      image: {
-        accent: "#f472b6",
-        accent2: "#7c3aed",
-        glow: "rgba(244, 114, 182, 0.30)",
-        chips: [
-          "Cyberpunk samurai standing in neon Tokyo rain, 4k",
-          "Cute glowing baby dragon sitting on a gaming keyboard",
-          "Futuristic flying car over a neon city at sunset",
-          "Anime warrior with blue lightning aura, dark background"
+      bengali: {
+        heading: "আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
+        sub: "যেকোনো প্রশ্ন করুন, ছবি আপলোড করুন বা সাম্প্রতিক তথ্য জানুন।",
+        placeholder: "Believe AI-কে যেকোনো কিছু জিজ্ঞাসা করুন...",
+        suggestions: [
+          "GTA 6 রিলিজ ডেটের সর্বশেষ আপডেট কী?",
+          "নতুনদের জন্য পাইথন শেখার সঠিক উপায় কী?",
+          "পরীক্ষার প্রস্তুতির একটি ভালো রুটিন বানিয়ে দাও",
+          "একটি প্রফেশনাল ইমেইল লিখে দাও"
         ]
       }
     };
@@ -724,30 +691,20 @@
     let state = loadState();
     let isBusy = false;
     let pendingImage = null;
-    let modalCurrentUrl = "";
 
+    const chatScroll = document.getElementById("chatScroll");
     const chatBox = document.getElementById("chatBox");
     const promptInput = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
     const composer = document.getElementById("composer");
-    const modeBar = document.getElementById("modeBar");
-    const vibeSelect = document.getElementById("vibeSelect");
+    const langSelect = document.getElementById("langSelect");
     const clearBtn = document.getElementById("clearBtn");
-
     const plusBtn = document.getElementById("plusBtn");
-    const plusMenu = document.getElementById("plusMenu");
-    const uploadPhotoBtn = document.getElementById("uploadPhotoBtn");
-    const createImgBtn = document.getElementById("createImgBtn");
     const imageInput = document.getElementById("imageInput");
     const attachmentBar = document.getElementById("attachmentBar");
     const attachThumb = document.getElementById("attachThumb");
     const attachName = document.getElementById("attachName");
     const removeAttach = document.getElementById("removeAttach");
-
-    const imgModal = document.getElementById("imgModal");
-    const modalImg = document.getElementById("modalImg");
-    const modalDownload = document.getElementById("modalDownload");
-    const modalClose = document.getElementById("modalClose");
 
     function loadState() {
       try {
@@ -755,13 +712,12 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            mode: MODE_CONFIG[parsed.mode] ? parsed.mode : "auto",
-            vibe: parsed.vibe || "balanced",
+            language: UI_TEXT[parsed.language] ? parsed.language : "hinglish",
             messages: Array.isArray(parsed.messages) ? parsed.messages : []
           };
         }
       } catch (_) {}
-      return { mode: "auto", vibe: "balanced", messages: [] };
+      return { language: "hinglish", messages: [] };
     }
 
     function saveState() {
@@ -773,33 +729,19 @@
             delete copy.previewUrl;
             copy.hadImage = true;
           }
-          if (copy.type === "image" && copy.url && copy.url.startsWith("data:")) {
-            copy.url = "";
-            copy.expired = true;
-          }
           return copy;
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          mode: state.mode,
-          vibe: state.vibe,
+          language: state.language,
           messages: safeMessages
         }));
       } catch (_) {}
     }
 
-    function applyTheme() {
-      const cfg = MODE_CONFIG[state.mode] || MODE_CONFIG.auto;
-      document.documentElement.style.setProperty("--accent", cfg.accent);
-      document.documentElement.style.setProperty("--accent-2", cfg.accent2);
-      document.documentElement.style.setProperty("--glow", cfg.glow);
-      document.querySelectorAll(".mode-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.mode === state.mode);
-      });
-      vibeSelect.value = state.vibe;
-      promptInput.placeholder = state.mode === "image"
-        ? "Image prompt likho (English mein best result)..."
-        : "Mission batao... (Enter to send)";
-      sendBtn.textContent = state.mode === "image" ? "CREATE 🎨" : "SEND ⚡";
+    function applyLanguageUI() {
+      const cfg = UI_TEXT[state.language] || UI_TEXT.hinglish;
+      langSelect.value = state.language;
+      promptInput.placeholder = cfg.placeholder;
     }
 
     function escapeHtml(str) {
@@ -816,9 +758,8 @@
 
       safe = safe.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
-        const cleanCode = code.trimEnd();
         codeBlocks.push(
-          `<div class="code-wrap"><div class="code-head"><span>${lang || "code"}</span><button type="button" class="copy-mini" data-copy-code="${idx}">Copy</button></div><pre><code>${cleanCode}</code></pre></div>`
+          `<div class="code-wrap"><div class="code-head"><span>${lang || "code"}</span><button type="button" class="copy-btn" data-copy-code="${idx}">Copy</button></div><pre><code>${code.trimEnd()}</code></pre></div>`
         );
         return `@@CODEBLOCK_${idx}@@`;
       });
@@ -838,9 +779,14 @@
       };
 
       for (const line of lines) {
+        const headingMatch = line.match(/^#{1,3}\s+(.*)$/);
         const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
         const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
-        if (ulMatch) {
+
+        if (headingMatch) {
+          closeLists();
+          html += `<h3>${headingMatch[1]}</h3>`;
+        } else if (ulMatch) {
           if (inOl) { html += "</ol>"; inOl = false; }
           if (!inUl) { html += "<ul>"; inUl = true; }
           html += `<li>${ulMatch[1]}</li>`;
@@ -870,26 +816,21 @@
     function renderChat() {
       chatBox.innerHTML = "";
       if (state.messages.length === 0) {
-        const cfg = MODE_CONFIG[state.mode] || MODE_CONFIG.auto;
+        const cfg = UI_TEXT[state.language] || UI_TEXT.hinglish;
         const welcome = document.createElement("div");
         welcome.className = "welcome";
-        welcome.innerHTML = state.mode === "image"
-          ? `
-            <h2>🎨 Believe AI — Image Studio</h2>
-            <p>100% watermark-free HD images — prompt likho aur turant banao.</p>
-            <div class="chips">
-              ${cfg.chips.map((c) => `<button type="button" class="chip">${escapeHtml(c)}</button>`).join("")}
-            </div>
-          `
-          : `
-            <h2>⚡ "Hmph... toh finally summon kar hi liya."</h2>
-            <p>Main hoon <strong>Believe AI</strong> (Coded by Ashwin, Idea by Kanha). <strong>+</strong> button se photo upload karo ya image banao!</p>
-            <div class="chips">
-              ${cfg.chips.map((c) => `<button type="button" class="chip">${escapeHtml(c)}</button>`).join("")}
-            </div>
-          `;
-        welcome.querySelectorAll(".chip").forEach((chip) => {
-          chip.addEventListener("click", () => sendMessage(chip.textContent));
+        welcome.innerHTML = `
+          <div class="welcome-logo">
+            <img src="logo.png" alt="Believe AI" onerror="this.remove();" />
+          </div>
+          <h1>${escapeHtml(cfg.heading)}</h1>
+          <p>${escapeHtml(cfg.sub)}</p>
+          <div class="suggestions">
+            ${cfg.suggestions.map((s) => `<button type="button" class="suggestion">${escapeHtml(s)}</button>`).join("")}
+          </div>
+        `;
+        welcome.querySelectorAll(".suggestion").forEach((btn) => {
+          btn.addEventListener("click", () => sendMessage(btn.textContent));
         });
         chatBox.appendChild(welcome);
         return;
@@ -899,97 +840,54 @@
         const wrap = document.createElement("div");
         wrap.className = `msg ${m.role === "user" ? "user" : "bot"}`;
 
-        const meta = document.createElement("div");
-        meta.className = "msg-meta";
         if (m.role === "user") {
-          meta.innerHTML = `<span>You</span>`;
-        } else if (m.type === "image") {
-          meta.innerHTML = `<span>🎨 Believe AI Image</span>`;
-        } else {
-          meta.innerHTML = `<span>⚡ Believe AI</span><button type="button" class="copy-mini" data-copy-msg="${idx}">Copy</button>`;
-        }
-
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-
-        if (m.role === "user") {
+          const body = document.createElement("div");
+          body.className = "msg-body";
           let inner = "";
           if (m.previewUrl) {
             inner += `<img src="${m.previewUrl}" alt="Uploaded" class="user-img" />`;
           } else if (m.hadImage) {
-            inner += `<p><em>📷 [Photo attached]</em></p>`;
+            inner += `<p><em>[Photo attached]</em></p>`;
           }
           if (m.text) {
             inner += `<p>${escapeHtml(m.text).replace(/\n/g, "<br>")}</p>`;
           }
-          bubble.innerHTML = inner;
-        } else if (m.type === "image") {
-          const safePrompt = escapeHtml(m.prompt || "");
-          if (m.url) {
-            bubble.innerHTML = `
-              <p><strong>Prompt:</strong> ${safePrompt}</p>
-              <div class="gen-img-wrap" data-view-idx="${idx}">
-                <img src="${m.url}" alt="${safePrompt}" class="gen-img" />
-              </div>
-              <div class="img-actions">
-                <button type="button" class="img-btn" data-download-idx="${idx}">⬇ Download</button>
-                <button type="button" class="img-btn" data-view-idx="${idx}">🔍 Full View</button>
-              </div>
-            `;
-          } else {
-            bubble.innerHTML = `<p><em>🖼️ Image generated earlier for:</em> ${safePrompt}</p>`;
-          }
+          body.innerHTML = inner;
+          wrap.appendChild(body);
         } else {
-          bubble.innerHTML = formatMarkdown(m.text);
+          const avatar = document.createElement("div");
+          avatar.className = "bot-avatar";
+          avatar.innerHTML = `<img src="logo.png" alt="AI" onerror="this.remove();" />`;
+
+          const body = document.createElement("div");
+          body.className = "msg-body";
+          body.innerHTML = formatMarkdown(m.text);
+
+          const footer = document.createElement("div");
+          footer.className = "bot-footer";
+          let footerHtml = `<button type="button" class="copy-btn" data-copy-msg="${idx}">Copy</button>`;
+          if (Array.isArray(m.sources) && m.sources.length > 0) {
+            footerHtml += m.sources
+              .map((s) => `<a class="source-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a>`)
+              .join("");
+          }
+          footer.innerHTML = footerHtml;
+          body.appendChild(footer);
+
+          wrap.appendChild(avatar);
+          wrap.appendChild(body);
         }
 
-        wrap.appendChild(meta);
-        wrap.appendChild(bubble);
         chatBox.appendChild(wrap);
       });
 
-      chatBox.scrollTop = chatBox.scrollHeight;
+      chatScroll.scrollTop = chatScroll.scrollHeight;
     }
-
-    function downloadImage(url) {
-      if (!url) return;
-      const ext = url.includes("image/png") ? "png" : "jpg";
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `believe-ai-${Date.now()}.${ext}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
-    function openImageModal(url) {
-      if (!url) return;
-      modalCurrentUrl = url;
-      modalImg.src = url;
-      imgModal.classList.add("open");
-      imgModal.setAttribute("aria-hidden", "false");
-    }
-
-    function closeImageModal() {
-      imgModal.classList.remove("open");
-      imgModal.setAttribute("aria-hidden", "true");
-      modalImg.src = "";
-      modalCurrentUrl = "";
-    }
-
-    modalClose.addEventListener("click", closeImageModal);
-    imgModal.addEventListener("click", (e) => {
-      if (e.target === imgModal) closeImageModal();
-    });
-    modalDownload.addEventListener("click", () => downloadImage(modalCurrentUrl));
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && imgModal.classList.contains("open")) closeImageModal();
-    });
 
     function compressImage(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Photo read nahi ho payi."));
+        reader.onerror = () => reject(new Error("Could not read image."));
         reader.onload = () => {
           const img = new Image();
           img.onerror = () => reject(new Error("Invalid image file."));
@@ -1027,35 +925,7 @@
       attachName.textContent = "";
     }
 
-    plusBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = plusMenu.classList.toggle("open");
-      plusBtn.classList.toggle("active", open);
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!plusMenu.contains(e.target) && e.target !== plusBtn) {
-        plusMenu.classList.remove("open");
-        plusBtn.classList.remove("active");
-      }
-    });
-
-    uploadPhotoBtn.addEventListener("click", () => {
-      plusMenu.classList.remove("open");
-      plusBtn.classList.remove("active");
-      imageInput.click();
-    });
-
-    createImgBtn.addEventListener("click", () => {
-      plusMenu.classList.remove("open");
-      plusBtn.classList.remove("active");
-      clearAttachment();
-      state.mode = "image";
-      saveState();
-      applyTheme();
-      if (state.messages.length === 0) renderChat();
-      promptInput.focus();
-    });
+    plusBtn.addEventListener("click", () => imageInput.click());
 
     imageInput.addEventListener("change", async () => {
       const file = imageInput.files?.[0];
@@ -1065,10 +935,6 @@
         attachThumb.src = pendingImage.previewUrl;
         attachName.textContent = pendingImage.name;
         attachmentBar.classList.add("show");
-        if (state.mode === "image") {
-          state.mode = "auto";
-          applyTheme();
-        }
         promptInput.focus();
       } catch (err) {
         alert(err.message);
@@ -1082,7 +948,7 @@
       if (msgBtn) {
         const idx = Number(msgBtn.dataset.copyMsg);
         await navigator.clipboard.writeText(state.messages[idx]?.text || "");
-        msgBtn.textContent = "Copied!";
+        msgBtn.textContent = "Copied";
         setTimeout(() => (msgBtn.textContent = "Copy"), 1200);
         return;
       }
@@ -1092,41 +958,22 @@
         const pre = codeBtn.closest(".code-wrap")?.querySelector("pre");
         if (pre) {
           await navigator.clipboard.writeText(pre.textContent);
-          codeBtn.textContent = "Copied!";
+          codeBtn.textContent = "Copied";
           setTimeout(() => (codeBtn.textContent = "Copy"), 1200);
         }
-        return;
-      }
-
-      const dlBtn = e.target.closest("[data-download-idx]");
-      if (dlBtn) {
-        const idx = Number(dlBtn.dataset.downloadIdx);
-        downloadImage(state.messages[idx]?.url);
-        return;
-      }
-
-      const viewEl = e.target.closest("[data-view-idx]");
-      if (viewEl) {
-        const idx = Number(viewEl.dataset.viewIdx);
-        openImageModal(state.messages[idx]?.url);
       }
     });
 
-    function appendTyping(label) {
+    function appendTyping() {
       const wrap = document.createElement("div");
       wrap.className = "msg bot";
       wrap.id = "typingIndicator";
       wrap.innerHTML = `
-        <div class="msg-meta"><span>${label ? "🎨 Believe AI Image" : "⚡ Believe AI"}</span></div>
-        <div class="bubble">
-          <div class="typing-wrap">
-            <div class="typing"><span></span><span></span><span></span></div>
-            ${label ? `<span>${escapeHtml(label)}</span>` : ""}
-          </div>
-        </div>
+        <div class="bot-avatar"><img src="logo.png" alt="AI" onerror="this.remove();" /></div>
+        <div class="msg-body"><div class="typing"><span></span><span></span><span></span></div></div>
       `;
       chatBox.appendChild(wrap);
-      chatBox.scrollTop = chatBox.scrollHeight;
+      chatScroll.scrollTop = chatScroll.scrollHeight;
     }
 
     function removeTyping() {
@@ -1144,14 +991,9 @@
       promptInput.style.height = "auto";
       clearAttachment();
 
-      if (attached && state.mode === "image") {
-        state.mode = "auto";
-        applyTheme();
-      }
-
       const userMsg = {
         role: "user",
-        text: text || "Is photo ke baare mein batao"
+        text: text || "Please analyze this image."
       };
       if (attached) {
         userMsg.image = { mimeType: attached.mimeType, data: attached.data };
@@ -1161,49 +1003,13 @@
       state.messages.push(userMsg);
       saveState();
       renderChat();
-
-      if (state.mode === "image" && !attached) {
-        appendTyping("HD image ban rahi hai (5–10 sec)...");
-        try {
-          const res = await fetch("/api/image", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: text })
-          });
-          const data = await res.json().catch(() => ({}));
-          removeTyping();
-
-          if (!res.ok || !data.imageUrl) {
-            throw new Error(data.error || `Image error (${res.status})`);
-          }
-
-          state.messages.push({
-            role: "model",
-            type: "image",
-            text: `Generated image: ${text}`,
-            url: data.imageUrl,
-            prompt: text
-          });
-        } catch (err) {
-          removeTyping();
-          state.messages.push({ role: "model", text: `⚠️ **Image Error:** ${err.message}` });
-        } finally {
-          saveState();
-          renderChat();
-          isBusy = false;
-          sendBtn.disabled = false;
-          promptInput.focus();
-        }
-        return;
-      }
-
       appendTyping();
 
       try {
         const recent = state.messages.slice(-20);
         const recentHistory = recent.map((m, i) => ({
           role: m.role,
-          text: m.type === "image" ? `[Generated image for: ${m.prompt}]` : m.text,
+          text: m.text,
           image: i >= recent.length - 2 && m.image ? m.image : undefined
         }));
 
@@ -1212,8 +1018,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             history: recentHistory,
-            mode: state.mode,
-            vibe: state.vibe
+            language: state.language
           })
         });
 
@@ -1224,13 +1029,14 @@
 
         state.messages.push({
           role: "model",
-          text: data.reply || "Hmph... signal cut gaya. Dobara bol."
+          text: data.reply || "No response received.",
+          sources: Array.isArray(data.sources) ? data.sources : []
         });
       } catch (err) {
         removeTyping();
         state.messages.push({
           role: "model",
-          text: `⚠️ **Connection Error:** ${err.message}`
+          text: `**Connection Error:** ${err.message}`
         });
       } finally {
         saveState();
@@ -1241,18 +1047,11 @@
       }
     }
 
-    modeBar.addEventListener("click", (e) => {
-      const btn = e.target.closest(".mode-btn");
-      if (!btn) return;
-      state.mode = btn.dataset.mode;
+    langSelect.addEventListener("change", () => {
+      state.language = langSelect.value;
       saveState();
-      applyTheme();
+      applyLanguageUI();
       if (state.messages.length === 0) renderChat();
-    });
-
-    vibeSelect.addEventListener("change", () => {
-      state.vibe = vibeSelect.value;
-      saveState();
     });
 
     clearBtn.addEventListener("click", () => {
@@ -1277,10 +1076,10 @@
 
     promptInput.addEventListener("input", () => {
       promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 140) + "px";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
     });
 
-    applyTheme();
+    applyLanguageUI();
     renderChat();
   </script>
 </body>
