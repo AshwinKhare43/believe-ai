@@ -298,6 +298,7 @@
     }
 
     .copy-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
+    .copy-btn.speaking { color: #a5b4fc; border-color: rgba(129, 140, 248, 0.5); background: rgba(99, 102, 241, 0.14); }
 
     .mem-pill {
       font-size: 0.72rem;
@@ -424,7 +425,7 @@
     textarea::placeholder { color: var(--muted); }
 
     .composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .composer-left { display: flex; align-items: center; gap: 8px; }
+    .composer-left, .composer-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .tool-btn {
       height: 34px;
@@ -443,6 +444,7 @@
     }
 
     .tool-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--border-strong); }
+    .tool-btn.active { color: #a5b4fc; border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.12); }
 
     .lang-select {
       height: 34px;
@@ -456,6 +458,36 @@
       cursor: pointer;
       outline: none;
     }
+
+    .mic-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: 0.18s;
+      flex-shrink: 0;
+    }
+
+    .mic-btn:hover { border-color: var(--border-strong); background: #222a3e; }
+
+    .mic-btn.recording {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: var(--danger);
+      color: var(--danger);
+      animation: micPulse 1.1s infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+      50% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+    }
+
+    .mic-btn svg, .send-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
     .send-btn {
       width: 36px;
@@ -473,11 +505,25 @@
 
     .send-btn:hover { background: var(--accent-hover); }
     .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .send-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .stop-speak-btn {
+      display: none;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stop-speak-btn.show { display: inline-flex; align-items: center; }
 
     .disclaimer { text-align: center; font-size: 0.72rem; color: #6b768f; }
 
-    /* Memory / Train Modal */
+    /* Shared Modal Styles */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -495,7 +541,7 @@
     .modal-card {
       width: 100%;
       max-width: 500px;
-      max-height: 82vh;
+      max-height: 84vh;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
@@ -530,15 +576,15 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .modal-note { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
 
     .train-form { display: flex; gap: 8px; }
 
-    .train-input {
-      flex: 1;
+    .train-input, .voice-select {
+      width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -547,19 +593,19 @@
       font-size: 0.86rem;
       outline: none;
     }
-    .train-input:focus { border-color: var(--accent); }
+    .train-input:focus, .voice-select:focus { border-color: var(--accent); }
 
-    .train-add {
+    .train-add, .primary-btn {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 0 14px;
+      padding: 8px 14px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .train-add:hover { background: var(--accent-hover); }
+    .train-add:hover, .primary-btn:hover { background: var(--accent-hover); }
 
     .mem-list { display: flex; flex-direction: column; gap: 8px; }
 
@@ -592,7 +638,9 @@
       padding: 12px 18px;
       border-top: 1px solid var(--border);
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
     .danger-btn {
@@ -600,12 +648,79 @@
       color: var(--danger);
       border: 1px solid rgba(244, 63, 94, 0.25);
       border-radius: 9px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
     .danger-btn:hover { background: rgba(244, 63, 94, 0.22); }
+
+    /* Voice Settings Controls */
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .setting-row.inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 11px 13px;
+      border-radius: 11px;
+    }
+
+    .setting-label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .setting-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2b3348;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
 
     @media (max-width: 640px) {
       .suggestions { grid-template-columns: 1fr; }
@@ -667,15 +782,29 @@
                 <option value="marathi">मराठी (Marathi)</option>
                 <option value="bengali">বাংলা (Bengali)</option>
               </select>
+
+              <button id="voiceOptBtn" type="button" class="tool-btn" title="Voice Assistant Options">
+                🔊 <span>Voice</span>
+              </button>
             </div>
 
-            <button id="sendBtn" type="submit" class="send-btn" title="Send message">
-              <svg viewBox="0 0 24 24"><path d="M12 4l-7 7h4.5v9h5v-9H19l-7-7z"/></svg>
-            </button>
+            <div class="composer-right">
+              <button id="stopSpeakBtn" type="button" class="stop-speak-btn" title="Stop speaking">
+                ■ Stop
+              </button>
+
+              <button id="micBtn" type="button" class="mic-btn" title="Speak with Mic">
+                <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.1A5 5 0 0 0 17 11z"/></svg>
+              </button>
+
+              <button id="sendBtn" type="submit" class="send-btn" title="Send message">
+                <svg viewBox="0 0 24 24"><path d="M12 4l-7 7h4.5v9h5v-9H19l-7-7z"/></svg>
+              </button>
+            </div>
           </div>
         </form>
 
-        <div class="disclaimer">Believe AI • Live Web Search &amp; Adaptive Memory</div>
+        <div class="disclaimer">Believe AI • Live Web Search, Voice &amp; Adaptive Memory</div>
       </div>
     </div>
   </div>
@@ -698,7 +827,55 @@
         <div id="memList" class="mem-list"></div>
       </div>
       <div class="modal-foot">
+        <span></span>
         <button id="clearAllMem" type="button" class="danger-btn">Clear All Memory</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice Assistant Options Modal -->
+  <div id="voiceModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Voice Assistant Options</h2>
+        <button id="closeVoiceModal" type="button" class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row inline">
+          <div>
+            <div class="setting-label">Auto-Speak Replies</div>
+            <div class="setting-sub">AI har jawab apne aap bol kar sunayega</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoSpeakToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label" for="voiceSelect">Select Voice</label>
+          <select id="voiceSelect" class="voice-select"></select>
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label" for="rateSlider">
+            <span>Speed</span>
+            <span id="rateVal">1.0x</span>
+          </label>
+          <input id="rateSlider" class="range-input" type="range" min="0.75" max="1.5" step="0.05" value="1" />
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label" for="pitchSlider">
+            <span>Pitch (Deep / High)</span>
+            <span id="pitchVal">1.0</span>
+          </label>
+          <input id="pitchSlider" class="range-input" type="range" min="0.7" max="1.3" step="0.05" value="1" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="resetVoiceBtn" type="button" class="danger-btn">Reset Default</button>
+        <button id="testVoiceBtn" type="button" class="primary-btn">🔊 Test Voice</button>
       </div>
     </div>
   </div>
@@ -706,12 +883,16 @@
   <script>
     const STORAGE_KEY = "believe_ai_pro_state_v2";
     const MEMORY_KEY = "believe_ai_memory_v1";
+    const VOICE_KEY = "believe_ai_voice_v1";
 
     const UI_TEXT = {
       hinglish: {
         heading: "Main aapki kya madad kar sakta hoon?",
-        sub: "Koi bhi sawaal poochhein, photo upload karein ya live updates jaanein.",
+        sub: "Koi bhi sawaal poochhein, bol kar baat karein ya photo upload karein.",
         placeholder: "Believe AI se kuch bhi poochhein...",
+        recLang: "en-IN",
+        ttsPrefs: ["hi-IN", "en-IN"],
+        sample: "Namaste! Main Believe AI hoon. Aapki kya madad kar sakta hoon?",
         suggestions: [
           "GTA 6 release date ka latest update kya hai?",
           "Python mein data analysis kaise start karein?",
@@ -721,8 +902,11 @@
       },
       english: {
         heading: "How can I help you today?",
-        sub: "Ask anything, upload an image for analysis, or check live updates.",
+        sub: "Ask anything, use voice assistant, or upload an image for analysis.",
         placeholder: "Ask Believe AI anything...",
+        recLang: "en-IN",
+        ttsPrefs: ["en-IN", "en-US", "en-GB"],
+        sample: "Hello! I am Believe AI. How can I help you today?",
         suggestions: [
           "What is the latest update on GTA 6 release date?",
           "Give me a beginner roadmap for Python and SQL",
@@ -732,8 +916,11 @@
       },
       hindi: {
         heading: "मैं आपकी क्या मदद कर सकता हूँ?",
-        sub: "कोई भी सवाल पूछें, फोटो अपलोड करें या ताज़ा जानकारी पाएं।",
+        sub: "कोई भी सवाल पूछें, बोलकर बात करें या फोटो अपलोड करें।",
         placeholder: "Believe AI से कुछ भी पूछें...",
+        recLang: "hi-IN",
+        ttsPrefs: ["hi-IN", "en-IN"],
+        sample: "नमस्ते! मैं बिलीव एआई हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?",
         suggestions: [
           "GTA 6 की रिलीज़ डेट का ताज़ा अपडेट क्या है?",
           "परीक्षा की तैयारी के लिए एक स्मार्ट टाइमटेबल बनाओ",
@@ -743,8 +930,11 @@
       },
       marathi: {
         heading: "मी तुम्हाला कशी मदत करू शकतो?",
-        sub: "कोणताही प्रश्न विचारा, फोटो अपलोड करा किंवा ताजी माहिती मिळवा.",
+        sub: "कोणताही प्रश्न विचारा, बोलून संवाद साधा किंवा फोटो अपलोड करा.",
         placeholder: "Believe AI ला काहीही विचारा...",
+        recLang: "mr-IN",
+        ttsPrefs: ["mr-IN", "hi-IN", "en-IN"],
+        sample: "नमस्कार! मी बिलीव्ह एआय आहे. मी तुम्हाला कशी मदत करू शकतो?",
         suggestions: [
           "GTA 6 च्या रिलीझ डेटबद्दल ताजी माहिती काय आहे?",
           "पायथन प्रोग्रामिंग शिकण्याची सोपी पद्धत सांगा",
@@ -754,8 +944,11 @@
       },
       bengali: {
         heading: "আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
-        sub: "যেকোনো প্রশ্ন করুন, ছবি আপলোড করুন বা সাম্প্রতিক তথ্য জানুন।",
+        sub: "যেকোনো প্রশ্ন করুন, ভয়েস ব্যবহার করুন বা ছবি আপলোড করুন।",
         placeholder: "Believe AI-কে যেকোনো কিছু জিজ্ঞাসা করুন...",
+        recLang: "bn-IN",
+        ttsPrefs: ["bn-IN", "bn-BD", "en-IN"],
+        sample: "নমস্কার! আমি বিলিভ এআই। আজ আপনাকে কীভাবে সাহায্য করতে পারি?",
         suggestions: [
           "GTA 6 রিলিজ ডেটের সর্বশেষ আপডেট কী?",
           "নতুনদের জন্য পাইথন শেখার সঠিক উপায় কী?",
@@ -767,8 +960,15 @@
 
     let state = loadState();
     let memories = loadMemories();
+    let voiceCfg = loadVoiceCfg();
+    let availableVoices = [];
     let isBusy = false;
     let pendingImage = null;
+    let recognition = null;
+    let isRecording = false;
+    let manualStopRec = false;
+    let speakSessionId = 0;
+    let activeSpeakIdx = -1;
 
     const chatScroll = document.getElementById("chatScroll");
     const chatBox = document.getElementById("chatBox");
@@ -792,6 +992,20 @@
     const trainInput = document.getElementById("trainInput");
     const memList = document.getElementById("memList");
     const clearAllMem = document.getElementById("clearAllMem");
+
+    const voiceOptBtn = document.getElementById("voiceOptBtn");
+    const micBtn = document.getElementById("micBtn");
+    const stopSpeakBtn = document.getElementById("stopSpeakBtn");
+    const voiceModal = document.getElementById("voiceModal");
+    const closeVoiceModal = document.getElementById("closeVoiceModal");
+    const autoSpeakToggle = document.getElementById("autoSpeakToggle");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const rateSlider = document.getElementById("rateSlider");
+    const rateVal = document.getElementById("rateVal");
+    const pitchSlider = document.getElementById("pitchSlider");
+    const pitchVal = document.getElementById("pitchVal");
+    const testVoiceBtn = document.getElementById("testVoiceBtn");
+    const resetVoiceBtn = document.getElementById("resetVoiceBtn");
 
     function loadState() {
       try {
@@ -842,6 +1056,310 @@
       memCount.textContent = memories.length;
     }
 
+    function loadVoiceCfg() {
+      try {
+        const raw = localStorage.getItem(VOICE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            autoSpeak: Boolean(p.autoSpeak),
+            voiceURI: typeof p.voiceURI === "string" ? p.voiceURI : "",
+            rate: Number(p.rate) || 1,
+            pitch: Number(p.pitch) || 1
+          };
+        }
+      } catch (_) {}
+      return { autoSpeak: true, voiceURI: "", rate: 1, pitch: 1 };
+    }
+
+    function saveVoiceCfg() {
+      try {
+        localStorage.setItem(VOICE_KEY, JSON.stringify(voiceCfg));
+      } catch (_) {}
+      voiceOptBtn.classList.toggle("active", voiceCfg.autoSpeak);
+    }
+
+    /* Voice Synthesis Engine */
+    function refreshVoiceList() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const prefs = (UI_TEXT[state.language] || UI_TEXT.hinglish).ttsPrefs;
+
+      const sorted = [...availableVoices].sort((a, b) => {
+        const aMatch = prefs.findIndex((p) => a.lang.toLowerCase().startsWith(p.toLowerCase().split("-")[0]));
+        const bMatch = prefs.findIndex((p) => b.lang.toLowerCase().startsWith(p.toLowerCase().split("-")[0]));
+        const aScore = aMatch === -1 ? 99 : aMatch;
+        const bScore = bMatch === -1 ? 99 : bMatch;
+        if (aScore !== bScore) return aScore - bScore;
+        return a.name.localeCompare(b.name);
+      });
+
+      voiceSelect.innerHTML = `<option value="">Auto (Best for selected language)</option>`;
+      for (const v of sorted) {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      }
+
+      if (voiceCfg.voiceURI && sorted.some((v) => v.voiceURI === voiceCfg.voiceURI)) {
+        voiceSelect.value = voiceCfg.voiceURI;
+      } else {
+        voiceSelect.value = "";
+      }
+    }
+
+    function pickBestVoice() {
+      if (!availableVoices.length && "speechSynthesis" in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+      if (voiceCfg.voiceURI) {
+        const exact = availableVoices.find((v) => v.voiceURI === voiceCfg.voiceURI);
+        if (exact) return exact;
+      }
+      const prefs = (UI_TEXT[state.language] || UI_TEXT.hinglish).ttsPrefs;
+      for (const p of prefs) {
+        const exact = availableVoices.find((v) => v.lang.toLowerCase() === p.toLowerCase());
+        if (exact) return exact;
+      }
+      for (const p of prefs) {
+        const base = p.split("-")[0].toLowerCase();
+        const partial = availableVoices.find((v) => v.lang.toLowerCase().startsWith(base));
+        if (partial) return partial;
+      }
+      return availableVoices[0] || null;
+    }
+
+    function cleanForSpeech(text) {
+      return String(text || "")
+        .replace(/```[\s\S]*?```/g, " Code snippet. ")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/[#*_~>`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function splitIntoChunks(text, maxLen = 180) {
+      const parts = text.match(/[^.!?।]+[.!?।]*/g) || [text];
+      const chunks = [];
+      let current = "";
+      for (const part of parts) {
+        const p = part.trim();
+        if (!p) continue;
+        if ((current + " " + p).trim().length <= maxLen) {
+          current = (current + " " + p).trim();
+        } else {
+          if (current) chunks.push(current);
+          current = p;
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks;
+    }
+
+    function updateSpeakingUI() {
+      stopSpeakBtn.classList.toggle("show", activeSpeakIdx !== -1);
+      document.querySelectorAll("[data-speak-msg]").forEach((btn) => {
+        const idx = Number(btn.dataset.speakMsg);
+        const isThis = idx === activeSpeakIdx;
+        btn.classList.toggle("speaking", isThis);
+        btn.textContent = isThis ? "■ Stop" : "🔊 Listen";
+      });
+    }
+
+    function stopSpeaking() {
+      speakSessionId++;
+      activeSpeakIdx = -1;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      updateSpeakingUI();
+    }
+
+    function speakText(rawText, msgIdx = -2) {
+      if (!("speechSynthesis" in window)) return;
+      stopSpeaking();
+      const cleaned = cleanForSpeech(rawText);
+      if (!cleaned) return;
+
+      const session = ++speakSessionId;
+      activeSpeakIdx = msgIdx;
+      updateSpeakingUI();
+
+      const voice = pickBestVoice();
+      const chunks = splitIntoChunks(cleaned);
+      let i = 0;
+
+      function nextChunk() {
+        if (session !== speakSessionId) return;
+        if (i >= chunks.length) {
+          activeSpeakIdx = -1;
+          updateSpeakingUI();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(chunks[i++]);
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = (UI_TEXT[state.language] || UI_TEXT.hinglish).recLang;
+        }
+        utter.rate = voiceCfg.rate;
+        utter.pitch = voiceCfg.pitch;
+        utter.onend = nextChunk;
+        utter.onerror = () => {
+          if (session === speakSessionId) {
+            activeSpeakIdx = -1;
+            updateSpeakingUI();
+          }
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      nextChunk();
+    }
+
+    if ("speechSynthesis" in window) {
+      refreshVoiceList();
+      window.speechSynthesis.onvoiceschanged = refreshVoiceList;
+    }
+
+    /* Voice Modal Controls */
+    function openVoiceModal() {
+      refreshVoiceList();
+      autoSpeakToggle.checked = voiceCfg.autoSpeak;
+      rateSlider.value = voiceCfg.rate;
+      rateVal.textContent = `${voiceCfg.rate.toFixed(2).replace(/\.00$/, ".0")}x`;
+      pitchSlider.value = voiceCfg.pitch;
+      pitchVal.textContent = `${voiceCfg.pitch.toFixed(2).replace(/\.00$/, ".0")}`;
+      voiceModal.classList.add("open");
+      voiceModal.setAttribute("aria-hidden", "false");
+    }
+
+    function hideVoiceModal() {
+      voiceModal.classList.remove("open");
+      voiceModal.setAttribute("aria-hidden", "true");
+    }
+
+    voiceOptBtn.addEventListener("click", openVoiceModal);
+    closeVoiceModal.addEventListener("click", hideVoiceModal);
+    voiceModal.addEventListener("click", (e) => {
+      if (e.target === voiceModal) hideVoiceModal();
+    });
+
+    autoSpeakToggle.addEventListener("change", () => {
+      voiceCfg.autoSpeak = autoSpeakToggle.checked;
+      saveVoiceCfg();
+      if (!voiceCfg.autoSpeak) stopSpeaking();
+    });
+
+    voiceSelect.addEventListener("change", () => {
+      voiceCfg.voiceURI = voiceSelect.value;
+      saveVoiceCfg();
+    });
+
+    rateSlider.addEventListener("input", () => {
+      voiceCfg.rate = Number(rateSlider.value);
+      rateVal.textContent = `${voiceCfg.rate.toFixed(2).replace(/\.00$/, ".0")}x`;
+      saveVoiceCfg();
+    });
+
+    pitchSlider.addEventListener("input", () => {
+      voiceCfg.pitch = Number(pitchSlider.value);
+      pitchVal.textContent = `${voiceCfg.pitch.toFixed(2).replace(/\.00$/, ".0")}`;
+      saveVoiceCfg();
+    });
+
+    testVoiceBtn.addEventListener("click", () => {
+      const sample = (UI_TEXT[state.language] || UI_TEXT.hinglish).sample;
+      speakText(sample, -2);
+    });
+
+    resetVoiceBtn.addEventListener("click", () => {
+      voiceCfg = { autoSpeak: true, voiceURI: "", rate: 1, pitch: 1 };
+      saveVoiceCfg();
+      openVoiceModal();
+    });
+
+    stopSpeakBtn.addEventListener("click", stopSpeaking);
+
+    /* Microphone Speech Recognition */
+    function stopMic(cancelSend = true) {
+      manualStopRec = cancelSend;
+      if (recognition && isRecording) {
+        try { recognition.stop(); } catch (_) {}
+      }
+      isRecording = false;
+      micBtn.classList.remove("recording");
+      applyLanguageUI();
+    }
+
+    micBtn.addEventListener("click", () => {
+      if (isBusy) return;
+      if (isRecording) {
+        stopMic(false);
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("Mic voice input is browser mein supported nahi hai. Please Chrome ya Edge use karein.");
+        return;
+      }
+
+      stopSpeaking();
+      manualStopRec = false;
+      recognition = new SpeechRec();
+      recognition.lang = (UI_TEXT[state.language] || UI_TEXT.hinglish).recLang;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      let finalTranscript = "";
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add("recording");
+        promptInput.placeholder = "Listening... boliye";
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        finalTranscript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const chunk = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += chunk;
+          else interim += chunk;
+        }
+        promptInput.value = (finalTranscript + interim).trim();
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+      };
+
+      recognition.onerror = () => {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+        applyLanguageUI();
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+        applyLanguageUI();
+        const spoken = promptInput.value.trim();
+        if (spoken && !manualStopRec && !isBusy) {
+          sendMessage(spoken, true);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (_) {
+        stopMic(true);
+      }
+    });
+
+    /* Memory Logic */
     function addMemories(items) {
       let added = false;
       for (const raw of items || []) {
@@ -923,7 +1441,7 @@
     function applyLanguageUI() {
       const cfg = UI_TEXT[state.language] || UI_TEXT.hinglish;
       langSelect.value = state.language;
-      promptInput.placeholder = cfg.placeholder;
+      if (!isRecording) promptInput.placeholder = cfg.placeholder;
     }
 
     function escapeHtml(str) {
@@ -1050,7 +1568,11 @@
 
           const footer = document.createElement("div");
           footer.className = "bot-footer";
-          let footerHtml = `<button type="button" class="copy-btn" data-copy-msg="${idx}">Copy</button>`;
+          const isSpeakingThis = idx === activeSpeakIdx;
+          let footerHtml = `
+            <button type="button" class="copy-btn" data-copy-msg="${idx}">Copy</button>
+            <button type="button" class="copy-btn ${isSpeakingThis ? "speaking" : ""}" data-speak-msg="${idx}">${isSpeakingThis ? "■ Stop" : "🔊 Listen"}</button>
+          `;
           if (m.learned) {
             footerHtml += `<span class="mem-pill">Memory updated</span>`;
           }
@@ -1132,6 +1654,18 @@
     removeAttach.addEventListener("click", clearAttachment);
 
     chatBox.addEventListener("click", async (e) => {
+      const speakBtn = e.target.closest("[data-speak-msg]");
+      if (speakBtn) {
+        const idx = Number(speakBtn.dataset.speakMsg);
+        if (activeSpeakIdx === idx) {
+          stopSpeaking();
+        } else {
+          const text = state.messages[idx]?.text || "";
+          speakText(text, idx);
+        }
+        return;
+      }
+
       const msgBtn = e.target.closest("[data-copy-msg]");
       if (msgBtn) {
         const idx = Number(msgBtn.dataset.copyMsg);
@@ -1168,11 +1702,12 @@
       document.getElementById("typingIndicator")?.remove();
     }
 
-    async function sendMessage(rawText) {
+    async function sendMessage(rawText, fromVoice = false) {
       const text = rawText.trim();
       const attached = pendingImage;
       if ((!text && !attached) || isBusy) return;
 
+      stopSpeaking();
       isBusy = true;
       sendBtn.disabled = true;
       promptInput.value = "";
@@ -1192,6 +1727,9 @@
       saveState();
       renderChat();
       appendTyping();
+
+      let replyText = "";
+      let replyIdx = -1;
 
       try {
         const recent = state.messages.slice(-20);
@@ -1217,25 +1755,33 @@
         if (!res.ok) throw new Error(data.error || `Server error (${res.status})`);
 
         const learned = addMemories(data.newMemories);
+        replyText = data.reply || "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.";
 
         state.messages.push({
           role: "model",
-          text: data.reply || "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.",
+          text: replyText,
           sources: Array.isArray(data.sources) ? data.sources : [],
           learned
         });
+        replyIdx = state.messages.length - 1;
       } catch (_) {
         removeTyping();
+        replyText = "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.";
         state.messages.push({
           role: "model",
-          text: "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye."
+          text: replyText
         });
+        replyIdx = state.messages.length - 1;
       } finally {
         saveState();
         renderChat();
         isBusy = false;
         sendBtn.disabled = false;
         promptInput.focus();
+
+        if (replyText && (voiceCfg.autoSpeak || fromVoice)) {
+          speakText(replyText, replyIdx);
+        }
       }
     }
 
@@ -1243,11 +1789,14 @@
       state.language = langSelect.value;
       saveState();
       applyLanguageUI();
+      refreshVoiceList();
       if (state.messages.length === 0) renderChat();
     });
 
     clearBtn.addEventListener("click", () => {
       if (isBusy) return;
+      stopSpeaking();
+      stopMic(true);
       state.messages = [];
       clearAttachment();
       saveState();
@@ -1256,13 +1805,13 @@
 
     composer.addEventListener("submit", (e) => {
       e.preventDefault();
-      sendMessage(promptInput.value);
+      sendMessage(promptInput.value, false);
     });
 
     promptInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        sendMessage(promptInput.value);
+        sendMessage(promptInput.value, false);
       }
     });
 
@@ -1271,6 +1820,14 @@
       promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
     });
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        hideMemoryModal();
+        hideVoiceModal();
+      }
+    });
+
+    saveVoiceCfg();
     applyLanguageUI();
     renderMemoryList();
     renderChat();
