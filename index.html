@@ -523,7 +523,6 @@
 
     .disclaimer { text-align: center; font-size: 0.72rem; color: #6b768f; }
 
-    /* Shared Modal Styles */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -655,7 +654,6 @@
     }
     .danger-btn:hover { background: rgba(244, 63, 94, 0.22); }
 
-    /* Voice Settings Controls */
     .setting-row {
       display: flex;
       flex-direction: column;
@@ -809,7 +807,6 @@
     </div>
   </div>
 
-  <!-- Memory & Training Modal -->
   <div id="memoryModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -833,7 +830,6 @@
     </div>
   </div>
 
-  <!-- Voice Assistant Options Modal -->
   <div id="voiceModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -883,7 +879,7 @@
   <script>
     const STORAGE_KEY = "believe_ai_pro_state_v2";
     const MEMORY_KEY = "believe_ai_memory_v1";
-    const VOICE_KEY = "believe_ai_voice_v1";
+    const VOICE_KEY = "believe_ai_voice_v2";
 
     const UI_TEXT = {
       hinglish: {
@@ -894,10 +890,10 @@
         ttsPrefs: ["hi-IN", "en-IN"],
         sample: "Namaste! Main Believe AI hoon. Aapki kya madad kar sakta hoon?",
         suggestions: [
-          "GTA 6 release date ka latest update kya hai?",
-          "Python mein data analysis kaise start karein?",
-          "Class 10 Science ke important topics short mein samjhao",
-          "Ek professional email likh kar do leave ke liye"
+          "Believe AI ka introduction do",
+          "KV 1 Sagar ke Principal aur total students batao",
+          "Photosynthesis ko simple points mein samjhao",
+          "ISRO ke latest space mission ke baare mein batao"
         ]
       },
       english: {
@@ -908,10 +904,10 @@
         ttsPrefs: ["en-IN", "en-US", "en-GB"],
         sample: "Hello! I am Believe AI. How can I help you today?",
         suggestions: [
-          "What is the latest update on GTA 6 release date?",
-          "Give me a beginner roadmap for Python and SQL",
-          "Explain quantum computing in simple terms",
-          "Draft a concise professional email for a project update"
+          "Introduce Believe AI and its key features",
+          "Tell me about KV 1 Sagar Principal and student strength",
+          "Explain Newton's three laws in simple bullet points",
+          "How does Artificial Intelligence help students?"
         ]
       },
       hindi: {
@@ -922,10 +918,10 @@
         ttsPrefs: ["hi-IN", "en-IN"],
         sample: "नमस्ते! मैं बिलीव एआई हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?",
         suggestions: [
-          "GTA 6 की रिलीज़ डेट का ताज़ा अपडेट क्या है?",
-          "परीक्षा की तैयारी के लिए एक स्मार्ट टाइमटेबल बनाओ",
-          "आर्टिफिशियल इंटेलिजेंस कैसे काम करता है?",
-          "ऑफिस के लिए एक प्रोफेशनल ईमेल लिखो"
+          "Believe AI का परिचय और मुख्य फीचर्स बताओ",
+          "KV 1 सागर के प्रिंसिपल और छात्रों की संख्या बताओ",
+          "प्रकाश संश्लेषण (Photosynthesis) को सरल भाषा में समझाओ",
+          "आर्टिफिशियल इंटेलिजेंस छात्रों की कैसे मदद करता है?"
         ]
       },
       marathi: {
@@ -936,10 +932,10 @@
         ttsPrefs: ["mr-IN", "hi-IN", "en-IN"],
         sample: "नमस्कार! मी बिलीव्ह एआय आहे. मी तुम्हाला कशी मदत करू शकतो?",
         suggestions: [
-          "GTA 6 च्या रिलीझ डेटबद्दल ताजी माहिती काय आहे?",
-          "पायथन प्रोग्रामिंग शिकण्याची सोपी पद्धत सांगा",
-          "अभ्यासाचे नियोजन कसे करावे?",
-          "नोकरीसाठी एक प्रोफेशनल ईमेल लिहा"
+          "Believe AI ची ओळख आणि मुख्य वैशिष्ट्ये सांगा",
+          "KV 1 सागरचे प्राचार्य आणि विद्यार्थी संख्या सांगा",
+          "प्रकाशसंश्लेषण (Photosynthesis) सोप्या भाषेत समजावा",
+          "आर्टिफिशियल इंटेलिजन्स विद्यार्थ्यांना कशी मदत करते?"
         ]
       },
       bengali: {
@@ -950,10 +946,10 @@
         ttsPrefs: ["bn-IN", "bn-BD", "en-IN"],
         sample: "নমস্কার! আমি বিলিভ এআই। আজ আপনাকে কীভাবে সাহায্য করতে পারি?",
         suggestions: [
-          "GTA 6 রিলিজ ডেটের সর্বশেষ আপডেট কী?",
-          "নতুনদের জন্য পাইথন শেখার সঠিক উপায় কী?",
-          "পরীক্ষার প্রস্তুতির একটি ভালো রুটিন বানিয়ে দাও",
-          "একটি প্রফেশনাল ইমেইল লিখে দাও"
+          "Believe AI-এর পরিচয় এবং প্রধান বৈশিষ্ট্যগুলো বলো",
+          "KV 1 সাগরের প্রিন্সিপাল এবং ছাত্রসংখ্যা জানাও",
+          "সালোকসংশ্লেষ সহজ ভাষায় বুঝিয়ে দাও",
+          "কৃত্রিম বুদ্ধিমত্তা শিক্ষার্থীদের কীভাবে সাহায্য করে?"
         ]
       }
     };
@@ -1069,7 +1065,7 @@
           };
         }
       } catch (_) {}
-      return { autoSpeak: true, voiceURI: "", rate: 1, pitch: 1 };
+      return { autoSpeak: false, voiceURI: "", rate: 1, pitch: 1 };
     }
 
     function saveVoiceCfg() {
@@ -1079,7 +1075,6 @@
       voiceOptBtn.classList.toggle("active", voiceCfg.autoSpeak);
     }
 
-    /* Voice Synthesis Engine */
     function refreshVoiceList() {
       if (!("speechSynthesis" in window)) return;
       availableVoices = window.speechSynthesis.getVoices() || [];
@@ -1225,7 +1220,6 @@
       window.speechSynthesis.onvoiceschanged = refreshVoiceList;
     }
 
-    /* Voice Modal Controls */
     function openVoiceModal() {
       refreshVoiceList();
       autoSpeakToggle.checked = voiceCfg.autoSpeak;
@@ -1277,14 +1271,13 @@
     });
 
     resetVoiceBtn.addEventListener("click", () => {
-      voiceCfg = { autoSpeak: true, voiceURI: "", rate: 1, pitch: 1 };
+      voiceCfg = { autoSpeak: false, voiceURI: "", rate: 1, pitch: 1 };
       saveVoiceCfg();
       openVoiceModal();
     });
 
     stopSpeakBtn.addEventListener("click", stopSpeaking);
 
-    /* Microphone Speech Recognition */
     function stopMic(cancelSend = true) {
       manualStopRec = cancelSend;
       if (recognition && isRecording) {
@@ -1359,7 +1352,6 @@
       }
     });
 
-    /* Memory Logic */
     function addMemories(items) {
       let added = false;
       for (const raw of items || []) {
