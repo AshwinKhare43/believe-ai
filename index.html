@@ -707,8 +707,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 12, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(5, 7, 12, 0.82);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -760,6 +760,54 @@
     }
 
     .modal-note { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+
+    .age-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #fca5a5;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 9px;
+      padding: 7px 11px;
+    }
+
+    .age-blocked-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 26px 20px 24px;
+      gap: 12px;
+    }
+
+    .age-blocked-view.show { display: flex; }
+
+    .age-blocked-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(244, 63, 94, 0.16);
+      border: 2px solid rgba(244, 63, 94, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+    }
+
+    .age-blocked-view h3 {
+      font-size: 1.15rem;
+      color: #fda4af;
+      font-weight: 700;
+    }
+
+    .age-blocked-view p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 360px;
+    }
 
     .train-form { display: flex; gap: 8px; }
 
@@ -967,7 +1015,7 @@
         </div>
 
         <div class="top-actions">
-          <button id="profileBtn" type="button" class="top-btn" title="Login & Age Profile">
+          <button id="profileBtn" type="button" class="top-btn" title="Login & Age Verification (12+)">
             👤 <span id="profileBtnText">Login</span>
           </button>
           <button id="qrBtn" type="button" class="top-btn" title="Exhibition QR Code">
@@ -1049,7 +1097,7 @@
           </div>
         </form>
 
-        <div class="disclaimer">Believe AI • Age-Adaptive AI, Vision, Voice &amp; Chat History</div>
+        <div class="disclaimer">Believe AI • 12+ Age-Safe AI, Vision, Voice &amp; Chat History</div>
       </div>
     </div>
   </div>
@@ -1064,22 +1112,24 @@
     <button id="drawerNewChat" type="button" class="drawer-new">+ New Chat</button>
     <div id="historyList" class="history-list"></div>
     <div class="drawer-foot">
-      <div id="drawerUserLabel" class="drawer-user">Guest Mode</div>
+      <div id="drawerUserLabel" class="drawer-user">Guest (12+)</div>
       <button id="clearHistoryBtn" type="button" class="danger-btn">Clear All</button>
     </div>
   </aside>
 
-  <!-- Quick Login & Age Profile Modal -->
+  <!-- Quick Login & 12+ Age Gate Modal -->
   <div id="profileModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>👤 User Login &amp; Age Profile</h2>
+        <h2>👤 User Login &amp; Age Verification</h2>
         <button id="closeProfileModal" type="button" class="modal-close">×</button>
       </div>
+
       <form id="profileForm">
         <div class="modal-body">
+          <div class="age-badge">🛡️ Child Safety Policy: Minimum age 12+ years required</div>
           <p class="modal-note">
-            Apna naam aur age batayein — Believe AI aapki umar ke hisaab se explanations ko automatic easy ya advanced bana dega.
+            Apna naam aur age darj karein. Believe AI aapki age ke hisaab se explanations adjust karta hai.
           </p>
 
           <div class="setting-row">
@@ -1089,8 +1139,8 @@
 
           <div class="field-grid">
             <div class="setting-row">
-              <label class="setting-label" for="profAge">Age (Years)</label>
-              <input id="profAge" class="field-input" type="number" min="5" max="99" placeholder="e.g., 13" required />
+              <label class="setting-label" for="profAge">Age (12+ Only)</label>
+              <input id="profAge" class="field-input" type="number" min="1" max="99" placeholder="e.g., 14" required />
             </div>
 
             <div class="setting-row">
@@ -1106,10 +1156,22 @@
         </div>
         <div class="modal-foot">
           <button id="logoutBtn" type="button" class="danger-btn" style="display:none;">Logout</button>
-          <button id="guestBtn" type="button" class="ghost-btn">Skip (Guest Mode)</button>
-          <button type="submit" class="primary-btn">Save &amp; Continue</button>
+          <button id="guestBtn" type="button" class="ghost-btn">Guest Mode (12+)</button>
+          <button type="submit" class="primary-btn">Verify &amp; Continue</button>
         </div>
       </form>
+
+      <!-- Under-12 Access Restricted Screen -->
+      <div id="ageBlockedView" class="age-blocked-view">
+        <div class="age-blocked-icon">🚫</div>
+        <h3>Access Restricted (12+ Only)</h3>
+        <p id="ageBlockedMsg">
+          Maaf kijiye, 12 saal se kam umar ke bacche Believe AI ka use nahi kar sakte. Please apne parents ya teacher ke saath aayein.
+        </p>
+        <button id="retryAgeBtn" type="button" class="ghost-btn" style="margin-top:6px;">
+          Wapas Jayein (12+ Login)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1226,6 +1288,7 @@
   </div>
 
   <script>
+    const MIN_AGE = 12;
     const SESSIONS_KEY = "believe_ai_sessions_v3";
     const PROFILE_KEY = "believe_ai_profile_v1";
     const MEMORY_KEY = "believe_ai_memory_v1";
@@ -1321,6 +1384,7 @@
     let voiceCfg = loadVoiceCfg();
     let availableVoices = [];
     let isBusy = false;
+    let isAgeLocked = false;
     let quizMode = false;
     let pendingImage = null;
     let recognition = null;
@@ -1367,6 +1431,9 @@
     const profRole = document.getElementById("profRole");
     const logoutBtn = document.getElementById("logoutBtn");
     const guestBtn = document.getElementById("guestBtn");
+    const ageBlockedView = document.getElementById("ageBlockedView");
+    const ageBlockedMsg = document.getElementById("ageBlockedMsg");
+    const retryAgeBtn = document.getElementById("retryAgeBtn");
 
     const memoryBtn = document.getElementById("memoryBtn");
     const memCount = document.getElementById("memCount");
@@ -1550,14 +1617,11 @@
       voiceOptBtn.classList.toggle("active", voiceCfg.autoSpeak);
     }
 
-    /* Profile & Age-Adaptive Rule */
+    /* Profile & 12+ Age Gate */
     function buildProfileRule() {
       if (!profile || profile.guest || !profile.name) return "";
       const age = Number(profile.age) || 14;
       const role = profile.role || "Student";
-      if (age <= 12) {
-        return `User: ${profile.name} (${age} yrs, ${role}). Explain in very simple, kid-friendly words with easy everyday examples.`;
-      }
       if (age <= 17) {
         return `User: ${profile.name} (${age} yrs, ${role}). Explain clearly at school level with crisp points and relatable examples.`;
       }
@@ -1565,7 +1629,7 @@
     }
 
     function updateProfileUI() {
-      if (profile && !profile.guest && profile.name) {
+      if (profile && !profile.guest && profile.name && Number(profile.age) >= MIN_AGE) {
         const shortName = profile.name.split(" ")[0].slice(0, 12);
         profileBtnText.textContent = `${shortName} (${profile.age})`;
         profileBtn.classList.add("logged-in");
@@ -1573,12 +1637,30 @@
       } else {
         profileBtnText.textContent = "Login";
         profileBtn.classList.remove("logged-in");
-        drawerUserLabel.textContent = "Guest Mode";
+        drawerUserLabel.textContent = "Guest Mode (12+)";
       }
     }
 
+    function showAgeBlock(enteredAge) {
+      isAgeLocked = true;
+      profileForm.style.display = "none";
+      ageBlockedView.classList.add("show");
+      closeProfileModal.style.display = "none";
+      ageBlockedMsg.textContent = `Aapne age ${enteredAge} daali hai. Child Safety Policy ke tahat 12 saal se kam umar ke bacche Believe AI ka use nahi kar sakte.`;
+      profileModal.classList.add("open");
+      profileModal.setAttribute("aria-hidden", "false");
+    }
+
+    function showProfileFormView() {
+      isAgeLocked = false;
+      ageBlockedView.classList.remove("show");
+      profileForm.style.display = "block";
+      closeProfileModal.style.display = profile ? "inline-block" : "none";
+    }
+
     function openProfileModal() {
-      if (profile && !profile.guest) {
+      showProfileFormView();
+      if (profile && !profile.guest && Number(profile.age) >= MIN_AGE) {
         profName.value = profile.name || "";
         profAge.value = profile.age || "";
         profRole.value = profile.role || "Student";
@@ -1597,6 +1679,7 @@
     }
 
     function hideProfileModal() {
+      if (isAgeLocked || !profile) return;
       profileModal.classList.remove("open");
       profileModal.setAttribute("aria-hidden", "true");
     }
@@ -1604,25 +1687,41 @@
     profileBtn.addEventListener("click", openProfileModal);
     closeProfileModal.addEventListener("click", hideProfileModal);
     profileModal.addEventListener("click", (e) => {
-      if (e.target === profileModal) hideProfileModal();
+      if (e.target === profileModal && !isAgeLocked && profile) hideProfileModal();
+    });
+
+    retryAgeBtn.addEventListener("click", () => {
+      showProfileFormView();
+      profAge.value = "";
+      profAge.focus();
     });
 
     profileForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const name = profName.value.trim();
-      const age = Math.min(99, Math.max(5, Number(profAge.value) || 14));
+      const age = Number(profAge.value);
       const role = profRole.value || "Student";
-      if (!name) return;
-      saveProfile({ name, age, role, guest: false });
+      if (!name || !Number.isFinite(age)) return;
+
+      if (age < MIN_AGE) {
+        saveProfile(null);
+        showAgeBlock(age);
+        return;
+      }
+
+      isAgeLocked = false;
+      saveProfile({ name, age: Math.min(99, Math.floor(age)), role, guest: false });
       hideProfileModal();
     });
 
     guestBtn.addEventListener("click", () => {
+      isAgeLocked = false;
       saveProfile({ guest: true });
       hideProfileModal();
     });
 
     logoutBtn.addEventListener("click", () => {
+      isAgeLocked = false;
       saveProfile({ guest: true });
       hideProfileModal();
     });
@@ -1764,14 +1863,14 @@
           </style>
         </head>
         <body>
-          <div class="badge">Science Exhibition • Live Demo</div>
+          <div class="badge">Science Exhibition • Live Demo (12+ Safe)</div>
           <h1>Believe AI</h1>
           <div class="sub">Scan QR Code to Try Believe AI on Your Phone</div>
           <div class="qr"><img src="${qrSrc}" onload="setTimeout(() => window.print(), 300)" /></div>
           <div class="url">${url}</div>
           <div class="features">
             <span class="pill">5 Indian Languages</span>
-            <span class="pill">Age-Adaptive AI</span>
+            <span class="pill">12+ Child Safety Gate</span>
             <span class="pill">Voice Assistant</span>
             <span class="pill">Camera Diagram Solver</span>
             <span class="pill">Science Quiz Tutor</span>
@@ -2046,7 +2145,7 @@
     }
 
     micBtn.addEventListener("click", () => {
-      if (isBusy) return;
+      if (isBusy || isAgeLocked) return;
       if (isRecording) { stopMic(false); return; }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2245,7 +2344,7 @@
         "         BELIEVE AI - STUDY NOTES        ",
         "=========================================",
         `Date: ${new Date().toLocaleString("en-IN")}`,
-        profile && !profile.guest ? `User: ${profile.name} (${profile.age} yrs)` : "User: Guest",
+        profile && !profile.guest ? `User: ${profile.name} (${profile.age} yrs)` : "User: Guest (12+)",
         `Question: ${question}`,
         "-----------------------------------------",
         "",
@@ -2456,6 +2555,11 @@
     }
 
     async function sendMessage(rawText, fromVoice = false) {
+      if (isAgeLocked || !profile) {
+        openProfileModal();
+        return;
+      }
+
       const text = rawText.trim();
       const attached = pendingImage;
       if ((!text && !attached) || isBusy) return;
@@ -2576,7 +2680,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeDrawer();
-        hideProfileModal();
+        if (!isAgeLocked && profile) hideProfileModal();
         hideMemoryModal();
         hideVoiceModal();
         hideCameraModal();
@@ -2593,6 +2697,10 @@
 
     if (!profile) {
       openProfileModal();
+    } else if (!profile.guest && Number(profile.age) < MIN_AGE) {
+      const badAge = Number(profile.age);
+      saveProfile(null);
+      showAgeBlock(badAge);
     }
   </script>
 </body>
