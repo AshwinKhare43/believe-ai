@@ -534,3 +534,9 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ reply: SERVER_DOWN_MSG });
   }
 };
+suggestions: [
+  "Believe AI ka introduction do",
+  "KV 1 Sagar ke Principal aur total students batao",
+  "Photosynthesis ko simple points mein samjhao",
+  "ISRO ke latest space mission ke baare mein batao"
+]
