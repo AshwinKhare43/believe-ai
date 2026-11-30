@@ -16,9 +16,102 @@ const SERVER_DOWN_MSG = "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.";
 let cachedModels = null;
 
 function needsLiveSearch(text) {
-  return /\b(latest|news|today|current|now|price|cost|release|released|launch|launched|update|score|match|weather|winner|election|2025|2026|2027|gta\s*6|iphone|aaj|abhi|taza|taaza|kab|khabar|kitna|rate|box\s*office|ott|who\s+is\s+the\s+(pm|president|ceo|cm))\b|ताज़ा|आज|कब|रिलीज़|लॉन्च|कीमत|न्यूज़|ताजी|সর্বশেষ|আজ/i.test(
+  return /\b(latest|news|today|current|now|price|cost|release|released|launch|launched|delay|delayed|update|score|match|weather|winner|election|2025|2026|2027|gta\s*6|iphone|aaj|abhi|taza|taaza|kab|khabar|kitna|rate|box\s*office|ott|who\s+is\s+the\s+(pm|president|ceo|cm))\b|ताज़ा|आज|कब|रिलीज़|लॉन्च|कीमत|न्यूज़|ताजी|সর্বশেষ|আজ/i.test(
     text || ""
   );
+}
+
+function cleanSearchQuery(text) {
+  const cleaned = String(text || "")
+    .replace(/[?!.,।]/g, " ")
+    .replace(
+      /\b(kya|hai|hain|ka|ki|ke|ko|se|mein|me|batao|bata|bataiye|kab|hua|hoga|hogi|honge|karo|mujhe|aap|tum|ye|yeh|woh|wo|please|pls|bro|bhai|tell|about|what|is|the|are)\b/gi,
+      " "
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned.length >= 3 ? cleaned : String(text || "").trim();
+}
+
+function decodeXml(str) {
+  return String(str || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function fetchWithTimeout(url, options = {}, ms = 3500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchLiveWebData(userText) {
+  const query = cleanSearchQuery(userText);
+  if (!query) return { context: "", sources: [] };
+
+  const lines = [];
+  const sources = [];
+
+  const [newsRes, wikiRes] = await Promise.allSettled([
+    fetchWithTimeout(
+      `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-IN&gl=IN&ceid=IN:en`,
+      { headers: { "User-Agent": "Mozilla/5.0" } }
+    ).then((r) => (r.ok ? r.text() : "")),
+    fetchWithTimeout(
+      `https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&utf8=1&format=json&srsearch=${encodeURIComponent(query)}`,
+      { headers: { "User-Agent": "BelieveAI/1.0" } }
+    ).then((r) => (r.ok ? r.json() : null))
+  ]);
+
+  if (newsRes.status === "fulfilled" && newsRes.value) {
+    const itemMatches = newsRes.value.match(/<item>[\s\S]*?<\/item>/gi) || [];
+    for (const item of itemMatches.slice(0, 6)) {
+      const title = decodeXml((item.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]);
+      const link = decodeXml((item.match(/<link>([\s\S]*?)<\/link>/i) || [])[1]);
+      const pubDate = decodeXml((item.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1]);
+      const src = decodeXml((item.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1]);
+
+      if (title) {
+        const shortDate = pubDate ? pubDate.replace(/\s+\d{2}:\d{2}:\d{2}.*$/, "") : "";
+        lines.push(`- [${shortDate || "Recent"}] ${title}`);
+        if (link && sources.length < 3) {
+          sources.push({ title: src || title.slice(0, 32), url: link });
+        }
+      }
+    }
+  }
+
+  if (wikiRes.status === "fulfilled" && wikiRes.value?.query?.search?.length) {
+    for (const hit of wikiRes.value.query.search.slice(0, 2)) {
+      const snippet = decodeXml(hit.snippet);
+      if (hit.title && snippet) {
+        lines.push(`- [Wikipedia: ${hit.title}] ${snippet}`);
+        if (sources.length < 3 && hit.pageid) {
+          sources.push({
+            title: `Wikipedia: ${hit.title}`,
+            url: `https://en.wikipedia.org/?curid=${hit.pageid}`
+          });
+        }
+      }
+    }
+  }
+
+  return {
+    context: lines.join("\n"),
+    sources
+  };
 }
 
 function scoreGemini(id) {
@@ -80,7 +173,7 @@ async function getAvailableModels(apiKey) {
   return ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemma-3-27b-it", "gemma-3-12b-it"];
 }
 
-function extractSources(data) {
+function extractGeminiSources(data) {
   const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
   const seen = new Set();
   const sources = [];
@@ -109,7 +202,7 @@ async function callModel(apiKey, modelId, contents, systemPrompt, useSearch) {
   const reqBody = {
     contents: reqContents,
     generationConfig: {
-      temperature: 0.5,
+      temperature: 0.45,
       maxOutputTokens: 1200
     }
   };
@@ -156,15 +249,31 @@ module.exports = async function handler(req, res) {
 
     const langRule = LANGUAGE_RULES[language] || LANGUAGE_RULES.hinglish;
 
-    const systemPrompt = [
+    const lastUserText =
+      [...history].reverse().find((m) => m.role === "user")?.text || "";
+    const wantSearch = needsLiveSearch(lastUserText);
+
+    const liveData = wantSearch
+      ? await fetchLiveWebData(lastUserText)
+      : { context: "", sources: [] };
+
+    const promptLines = [
       'You are "Believe AI", a professional, intelligent, and helpful AI assistant.',
       "If anyone asks who made or created you, clearly and politely state that Ashwin coded and built you, based on an idea by Kanha.",
       "Never claim to be created by Google, OpenAI, or any other company.",
-      `Today's exact current date is ${todayIST}. Always treat this as the present day. Never refer to past dates (such as 2025) as the future.`,
-      "Use Google Search when available for current events, release dates, news, prices, or live facts so your answer stays accurate.",
-      "Maintain a calm, respectful, clear, and well-structured professional tone. Do not use anime tropes, roasting, sarcasm, or unnecessary emojis.",
+      `Today's exact current date is ${todayIST}. Treat this as the present day. Never describe past dates (like 2025) as upcoming or scheduled in the future.`,
+      "Maintain a calm, respectful, clear, and concise professional tone. Do not use anime tropes, roasting, sarcasm, or unnecessary emojis.",
+      "NEVER say 'I can search Google for you' or ask the user for permission to search. Answer directly.",
       langRule
-    ].join("\n");
+    ];
+
+    if (liveData.context) {
+      promptLines.push(
+        `\nLIVE WEB SEARCH RESULTS (fetched on ${todayIST}):\n${liveData.context}\n\nSTRICT RULE: Base your answer on these live web results for current dates, delays, releases, or news. Ignore outdated pre-2026 training memory when these results provide newer information.`
+      );
+    }
+
+    const systemPrompt = promptLines.join("\n");
 
     const contents = [];
     for (const item of history.slice(-20)) {
@@ -195,10 +304,6 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: "No valid user message found." });
     }
 
-    const lastUserText =
-      [...history].reverse().find((m) => m.role === "user")?.text || "";
-    const wantSearch = needsLiveSearch(lastUserText);
-
     const models = await getAvailableModels(apiKey);
 
     for (const modelId of models) {
@@ -228,7 +333,8 @@ module.exports = async function handler(req, res) {
           ?.map((p) => p.text || "")
           .join("")
           .trim();
-        const sources = extractSources(data);
+        const geminiSources = extractGeminiSources(data);
+        const sources = geminiSources.length > 0 ? geminiSources : liveData.sources;
         return res.status(200).json({
           reply: reply || SERVER_DOWN_MSG,
           sources
