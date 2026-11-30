@@ -46,53 +46,72 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 16px;
+      padding: 0 14px;
       flex-shrink: 0;
     }
 
     .topbar-inner {
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.18s;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover { color: var(--text); background: var(--surface); border-color: var(--border-strong); }
 
     .brand-logo {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 9px;
       background: linear-gradient(135deg, #38bdf8, #818cf8);
       overflow: hidden;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #fff;
       flex-shrink: 0;
     }
 
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-name { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+    .brand-name { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-actions { display: flex; align-items: center; gap: 7px; }
 
     .top-btn {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.8rem;
+      padding: 6px 10px;
+      font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: 0.18s;
+      white-space: nowrap;
     }
 
     .top-btn:hover {
@@ -101,15 +120,157 @@
       border-color: var(--border-strong);
     }
 
+    .top-btn.logged-in {
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.35);
+      background: rgba(99, 102, 241, 0.12);
+    }
+
     .mem-count {
       background: rgba(99, 102, 241, 0.22);
       color: #a5b4fc;
       border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 0.72rem;
+      padding: 1px 6px;
+      font-size: 0.7rem;
       font-weight: 600;
     }
 
+    /* History Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      z-index: 90;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 295px;
+      max-width: 84vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      z-index: 95;
+      box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-head h2 { font-size: 0.96rem; font-weight: 600; }
+
+    .drawer-new {
+      margin: 12px 14px 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .drawer-new:hover { background: var(--accent-hover); }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .history-item:hover { background: var(--surface-2); color: var(--text); }
+
+    .history-item.active {
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: var(--text);
+    }
+
+    .history-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-title {
+      font-size: 0.83rem;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-date { font-size: 0.69rem; color: #75829c; }
+
+    .history-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .history-del:hover { color: var(--danger); background: rgba(244, 63, 94, 0.14); }
+
+    .drawer-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-user {
+      font-size: 0.78rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Chat Area */
     .chat-scroll {
       flex: 1;
       overflow-y: auto;
@@ -148,8 +309,8 @@
     }
 
     .welcome-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .welcome h1 { font-size: 1.65rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
-    .welcome p { font-size: 0.92rem; color: var(--muted); margin-bottom: 28px; }
+    .welcome h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .welcome p { font-size: 0.92rem; color: var(--muted); margin-bottom: 26px; }
 
     .suggestions {
       display: grid;
@@ -342,6 +503,7 @@
       40% { opacity: 1; transform: scale(1); }
     }
 
+    /* Composer */
     .composer-area {
       padding: 8px 16px 18px;
       background: linear-gradient(180deg, rgba(11, 13, 18, 0), var(--bg) 28%);
@@ -357,12 +519,7 @@
       gap: 8px;
     }
 
-    .status-strip {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .status-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
     .quiz-banner {
       display: none;
@@ -563,7 +720,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 500px;
+      max-width: 480px;
       max-height: 86vh;
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -599,36 +756,54 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .modal-note { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
 
     .train-form { display: flex; gap: 8px; }
 
-    .train-input, .voice-select {
+    .train-input, .voice-select, .field-input {
       width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 12px;
       color: var(--text);
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       outline: none;
     }
-    .train-input:focus, .voice-select:focus { border-color: var(--accent); }
+    .train-input:focus, .voice-select:focus, .field-input:focus { border-color: var(--accent); }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
     .train-add, .primary-btn {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.82rem;
+      padding: 9px 15px;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
     }
     .train-add:hover, .primary-btn:hover { background: var(--accent-hover); }
+
+    .ghost-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .ghost-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
 
     .mem-list { display: flex; flex-direction: column; gap: 8px; }
 
@@ -691,7 +866,7 @@
     }
 
     .setting-label {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 500;
       color: var(--text);
       display: flex;
@@ -699,7 +874,7 @@
       align-items: center;
     }
 
-    .setting-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .setting-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
     .range-input { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
@@ -730,7 +905,6 @@
     .switch input:checked + .slider { background: var(--accent); }
     .switch input:checked + .slider::before { transform: translateX(18px); }
 
-    /* Camera & QR Modals */
     .cam-video {
       width: 100%;
       border-radius: 12px;
@@ -770,10 +944,11 @@
 
     @media (max-width: 640px) {
       .suggestions { grid-template-columns: 1fr; }
-      .welcome h1 { font-size: 1.35rem; }
+      .welcome h1 { font-size: 1.32rem; }
       .msg.user .msg-body { max-width: 88%; }
       .tool-btn span { display: none; }
       .top-btn .hide-sm { display: none; }
+      .brand-name { font-size: 0.92rem; }
     }
   </style>
 </head>
@@ -781,22 +956,28 @@
   <div class="app">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="brand">
-          <div class="brand-logo" aria-hidden="true">
-            <img src="logo.png" alt="Believe AI" onerror="this.remove();" />
+        <div class="brand-left">
+          <button id="historyBtn" type="button" class="icon-btn" title="Chat History">☰</button>
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+              <img src="logo.png" alt="Believe AI" onerror="this.remove();" />
+            </div>
+            <span class="brand-name">Believe AI</span>
           </div>
-          <span class="brand-name">Believe AI</span>
         </div>
 
         <div class="top-actions">
-          <button id="qrBtn" type="button" class="top-btn" title="Exhibition QR Code & Print Poster">
+          <button id="profileBtn" type="button" class="top-btn" title="Login & Age Profile">
+            👤 <span id="profileBtnText">Login</span>
+          </button>
+          <button id="qrBtn" type="button" class="top-btn" title="Exhibition QR Code">
             📱 <span class="hide-sm">QR</span>
           </button>
           <button id="memoryBtn" type="button" class="top-btn" title="View or train AI memory">
-            Memory <span id="memCount" class="mem-count">0</span>
+            <span class="hide-sm">Memory</span> <span id="memCount" class="mem-count">0</span>
           </button>
           <button id="clearBtn" type="button" class="top-btn" title="Start a new chat">
-            + New Chat
+            + <span class="hide-sm">New Chat</span>
           </button>
         </div>
       </div>
@@ -831,11 +1012,11 @@
                 <strong>+</strong> <span>Attach</span>
               </button>
 
-              <button id="cameraBtn" type="button" class="tool-btn" title="Live Camera Diagram/Homework Solver">
+              <button id="cameraBtn" type="button" class="tool-btn" title="Live Camera Scanner">
                 📷 <span>Camera</span>
               </button>
 
-              <button id="quizBtn" type="button" class="tool-btn" title="Toggle Science Quiz / Tutor Mode">
+              <button id="quizBtn" type="button" class="tool-btn" title="Toggle Science Quiz Mode">
                 🎓 <span>Quiz</span>
               </button>
 
@@ -868,8 +1049,67 @@
           </div>
         </form>
 
-        <div class="disclaimer">Believe AI • Vision, Voice, Quiz Tutor &amp; Adaptive Memory</div>
+        <div class="disclaimer">Believe AI • Age-Adaptive AI, Vision, Voice &amp; Chat History</div>
       </div>
+    </div>
+  </div>
+
+  <!-- Chat History Slide-Over Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="historyDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>💬 Chat History</h2>
+      <button id="closeDrawerBtn" type="button" class="modal-close">×</button>
+    </div>
+    <button id="drawerNewChat" type="button" class="drawer-new">+ New Chat</button>
+    <div id="historyList" class="history-list"></div>
+    <div class="drawer-foot">
+      <div id="drawerUserLabel" class="drawer-user">Guest Mode</div>
+      <button id="clearHistoryBtn" type="button" class="danger-btn">Clear All</button>
+    </div>
+  </aside>
+
+  <!-- Quick Login & Age Profile Modal -->
+  <div id="profileModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>👤 User Login &amp; Age Profile</h2>
+        <button id="closeProfileModal" type="button" class="modal-close">×</button>
+      </div>
+      <form id="profileForm">
+        <div class="modal-body">
+          <p class="modal-note">
+            Apna naam aur age batayein — Believe AI aapki umar ke hisaab se explanations ko automatic easy ya advanced bana dega.
+          </p>
+
+          <div class="setting-row">
+            <label class="setting-label" for="profName">Your Name</label>
+            <input id="profName" class="field-input" type="text" placeholder="e.g., Ashwin / Sharma Sir" maxlength="40" required />
+          </div>
+
+          <div class="field-grid">
+            <div class="setting-row">
+              <label class="setting-label" for="profAge">Age (Years)</label>
+              <input id="profAge" class="field-input" type="number" min="5" max="99" placeholder="e.g., 13" required />
+            </div>
+
+            <div class="setting-row">
+              <label class="setting-label" for="profRole">Role</label>
+              <select id="profRole" class="voice-select">
+                <option value="Student">Student</option>
+                <option value="Teacher">Teacher</option>
+                <option value="Judge">Exhibition Judge</option>
+                <option value="Visitor">Visitor / Parent</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="logoutBtn" type="button" class="danger-btn" style="display:none;">Logout</button>
+          <button id="guestBtn" type="button" class="ghost-btn">Skip (Guest Mode)</button>
+          <button type="submit" class="primary-btn">Save &amp; Continue</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -882,7 +1122,7 @@
       </div>
       <div class="modal-body">
         <p class="modal-note">
-          Believe AI aapki chats se important facts, pasand aur corrections apne aap yaad rakhta hai (+ New Chat ke baad bhi). Aap yahan khud bhi naye rules ya facts add kar sakte hain.
+          Believe AI aapki chats se important facts, pasand aur corrections apne aap yaad rakhta hai (+ New Chat ke baad bhi). Aap yahan khud bhi naye rules add kar sakte hain.
         </p>
         <form id="trainForm" class="train-form">
           <input id="trainInput" class="train-input" type="text" placeholder="Jaise: Hamesha short bullet points mein jawab do..." maxlength="180" />
@@ -944,7 +1184,7 @@
     </div>
   </div>
 
-  <!-- Live Camera Modal (PC / Laptop Webcam) -->
+  <!-- Live Camera Modal -->
   <div id="cameraModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -986,12 +1226,14 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "believe_ai_pro_state_v2";
+    const SESSIONS_KEY = "believe_ai_sessions_v3";
+    const PROFILE_KEY = "believe_ai_profile_v1";
     const MEMORY_KEY = "believe_ai_memory_v1";
     const VOICE_KEY = "believe_ai_voice_v2";
+    const LANG_KEY = "believe_ai_lang_v1";
 
     const QUIZ_TUTOR_RULE =
-      "ACTIVE QUIZ TUTOR MODE: Act as an engaging Science Exhibition Tutor. When the user gives a topic, conduct a 5-question multiple-choice (A/B/C/D) quiz asking strictly ONE question at a time (start with Question 1/5 and wait for the user's answer). When the user replies to a question, state whether they are Right or Wrong with a brief 1-line explanation, track their score, and ask the next question. After Question 5, display their Final Score out of 5 and a short encouraging remark.";
+      "QUIZ MODE: Ask 5 Science MCQs (A-D) strictly ONE at a time. Check user's answer with 1-line reason, track score, ask next, and give Final Score/5 after Q5.";
 
     const UI_TEXT = {
       hinglish: {
@@ -1071,7 +1313,10 @@
       }
     };
 
-    let state = loadState();
+    let language = loadLang();
+    let sessions = loadSessions();
+    let currentSessionId = sessions[0]?.id || null;
+    let profile = loadProfile();
     let memories = loadMemories();
     let voiceCfg = loadVoiceCfg();
     let availableVoices = [];
@@ -1102,6 +1347,26 @@
     const attachThumb = document.getElementById("attachThumb");
     const attachName = document.getElementById("attachName");
     const removeAttach = document.getElementById("removeAttach");
+
+    const historyBtn = document.getElementById("historyBtn");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const historyDrawer = document.getElementById("historyDrawer");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const drawerNewChat = document.getElementById("drawerNewChat");
+    const historyList = document.getElementById("historyList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const drawerUserLabel = document.getElementById("drawerUserLabel");
+
+    const profileBtn = document.getElementById("profileBtn");
+    const profileBtnText = document.getElementById("profileBtnText");
+    const profileModal = document.getElementById("profileModal");
+    const closeProfileModal = document.getElementById("closeProfileModal");
+    const profileForm = document.getElementById("profileForm");
+    const profName = document.getElementById("profName");
+    const profAge = document.getElementById("profAge");
+    const profRole = document.getElementById("profRole");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const guestBtn = document.getElementById("guestBtn");
 
     const memoryBtn = document.getElementById("memoryBtn");
     const memCount = document.getElementById("memCount");
@@ -1147,36 +1412,106 @@
       return "https://believe-ai.vercel.app";
     }
 
-    function loadState() {
+    function loadLang() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            language: UI_TEXT[parsed.language] ? parsed.language : "hinglish",
-            messages: Array.isArray(parsed.messages) ? parsed.messages : []
-          };
-        }
+        const l = localStorage.getItem(LANG_KEY);
+        if (l && UI_TEXT[l]) return l;
       } catch (_) {}
-      return { language: "hinglish", messages: [] };
+      return "hinglish";
     }
 
-    function saveState() {
+    function saveLang() {
+      try { localStorage.setItem(LANG_KEY, language); } catch (_) {}
+    }
+
+    function loadProfile() {
       try {
-        const safeMessages = state.messages.map((m) => {
-          const copy = { ...m };
-          if (copy.image) {
-            delete copy.image;
-            delete copy.previewUrl;
-            copy.hadImage = true;
-          }
-          return copy;
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          language: state.language,
-          messages: safeMessages
-        }));
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (raw) return JSON.parse(raw);
       } catch (_) {}
+      return null;
+    }
+
+    function saveProfile(obj) {
+      profile = obj;
+      try {
+        if (obj) localStorage.setItem(PROFILE_KEY, JSON.stringify(obj));
+        else localStorage.removeItem(PROFILE_KEY);
+      } catch (_) {}
+      updateProfileUI();
+      if (getActiveMessages().length === 0) renderChat();
+    }
+
+    function loadSessions() {
+      try {
+        const raw = localStorage.getItem(SESSIONS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) {
+          return parsed.filter((s) => s && s.id && Array.isArray(s.messages));
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function saveSessions() {
+      try {
+        const safe = sessions.slice(0, 30).map((s) => ({
+          id: s.id,
+          title: s.title,
+          updatedAt: s.updatedAt,
+          messages: s.messages.map((m) => {
+            const copy = { ...m };
+            if (copy.image) {
+              delete copy.image;
+              delete copy.previewUrl;
+              copy.hadImage = true;
+            }
+            return copy;
+          })
+        }));
+        localStorage.setItem(SESSIONS_KEY, JSON.stringify(safe));
+      } catch (_) {}
+      renderHistoryList();
+    }
+
+    function getActiveSession() {
+      return sessions.find((s) => s.id === currentSessionId) || null;
+    }
+
+    function getActiveMessages() {
+      const s = getActiveSession();
+      return s ? s.messages : [];
+    }
+
+    function ensureActiveSession(firstText) {
+      let s = getActiveSession();
+      if (!s) {
+        const cleanTitle = String(firstText || "New Chat").replace(/\s+/g, " ").trim().slice(0, 38) || "New Chat";
+        s = {
+          id: "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title: cleanTitle,
+          updatedAt: Date.now(),
+          messages: []
+        };
+        sessions.unshift(s);
+        currentSessionId = s.id;
+      } else {
+        s.updatedAt = Date.now();
+        sessions = [s, ...sessions.filter((x) => x.id !== s.id)];
+      }
+      return s;
+    }
+
+    function startNewChat() {
+      if (isBusy) return;
+      stopSpeaking();
+      stopMic(true);
+      clearAttachment();
+      currentSessionId = null;
+      closeDrawer();
+      renderHistoryList();
+      renderChat();
+      promptInput.focus();
     }
 
     function loadMemories() {
@@ -1190,9 +1525,7 @@
     }
 
     function saveMemories() {
-      try {
-        localStorage.setItem(MEMORY_KEY, JSON.stringify(memories.slice(-30)));
-      } catch (_) {}
+      try { localStorage.setItem(MEMORY_KEY, JSON.stringify(memories.slice(-30))); } catch (_) {}
       memCount.textContent = memories.length;
     }
 
@@ -1213,11 +1546,173 @@
     }
 
     function saveVoiceCfg() {
-      try {
-        localStorage.setItem(VOICE_KEY, JSON.stringify(voiceCfg));
-      } catch (_) {}
+      try { localStorage.setItem(VOICE_KEY, JSON.stringify(voiceCfg)); } catch (_) {}
       voiceOptBtn.classList.toggle("active", voiceCfg.autoSpeak);
     }
+
+    /* Profile & Age-Adaptive Rule */
+    function buildProfileRule() {
+      if (!profile || profile.guest || !profile.name) return "";
+      const age = Number(profile.age) || 14;
+      const role = profile.role || "Student";
+      if (age <= 12) {
+        return `User: ${profile.name} (${age} yrs, ${role}). Explain in very simple, kid-friendly words with easy everyday examples.`;
+      }
+      if (age <= 17) {
+        return `User: ${profile.name} (${age} yrs, ${role}). Explain clearly at school level with crisp points and relatable examples.`;
+      }
+      return `User: ${profile.name} (${age} yrs, ${role}). Give mature, accurate, well-structured answers suitable for an adult/expert.`;
+    }
+
+    function updateProfileUI() {
+      if (profile && !profile.guest && profile.name) {
+        const shortName = profile.name.split(" ")[0].slice(0, 12);
+        profileBtnText.textContent = `${shortName} (${profile.age})`;
+        profileBtn.classList.add("logged-in");
+        drawerUserLabel.textContent = `${profile.name} • ${profile.age} yrs (${profile.role})`;
+      } else {
+        profileBtnText.textContent = "Login";
+        profileBtn.classList.remove("logged-in");
+        drawerUserLabel.textContent = "Guest Mode";
+      }
+    }
+
+    function openProfileModal() {
+      if (profile && !profile.guest) {
+        profName.value = profile.name || "";
+        profAge.value = profile.age || "";
+        profRole.value = profile.role || "Student";
+        logoutBtn.style.display = "inline-block";
+        guestBtn.style.display = "none";
+      } else {
+        profName.value = "";
+        profAge.value = "";
+        profRole.value = "Student";
+        logoutBtn.style.display = "none";
+        guestBtn.style.display = "inline-block";
+      }
+      profileModal.classList.add("open");
+      profileModal.setAttribute("aria-hidden", "false");
+      profName.focus();
+    }
+
+    function hideProfileModal() {
+      profileModal.classList.remove("open");
+      profileModal.setAttribute("aria-hidden", "true");
+    }
+
+    profileBtn.addEventListener("click", openProfileModal);
+    closeProfileModal.addEventListener("click", hideProfileModal);
+    profileModal.addEventListener("click", (e) => {
+      if (e.target === profileModal) hideProfileModal();
+    });
+
+    profileForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = profName.value.trim();
+      const age = Math.min(99, Math.max(5, Number(profAge.value) || 14));
+      const role = profRole.value || "Student";
+      if (!name) return;
+      saveProfile({ name, age, role, guest: false });
+      hideProfileModal();
+    });
+
+    guestBtn.addEventListener("click", () => {
+      saveProfile({ guest: true });
+      hideProfileModal();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      saveProfile({ guest: true });
+      hideProfileModal();
+    });
+
+    /* Chat History Drawer */
+    function openDrawer() {
+      renderHistoryList();
+      drawerBackdrop.classList.add("open");
+      historyDrawer.classList.add("open");
+      historyDrawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.remove("open");
+      historyDrawer.classList.remove("open");
+      historyDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    function formatShortTime(ts) {
+      try {
+        return new Date(ts).toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function renderHistoryList() {
+      if (sessions.length === 0) {
+        historyList.innerHTML = `<div class="mem-empty">Abhi koi chat history nahi hai. Koi sawaal poochhein, yahan save ho jayega.</div>`;
+        return;
+      }
+      historyList.innerHTML = sessions
+        .map(
+          (s) => `
+            <div class="history-item ${s.id === currentSessionId ? "active" : ""}" data-open-chat="${escapeHtml(s.id)}">
+              <div class="history-meta">
+                <div class="history-title">${escapeHtml(s.title)}</div>
+                <div class="history-date">${escapeHtml(formatShortTime(s.updatedAt))} • ${s.messages.length} msgs</div>
+              </div>
+              <button type="button" class="history-del" data-del-chat="${escapeHtml(s.id)}" title="Delete chat">×</button>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    historyBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+    drawerNewChat.addEventListener("click", startNewChat);
+
+    historyList.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-del-chat]");
+      if (delBtn) {
+        e.stopPropagation();
+        const id = delBtn.dataset.delChat;
+        sessions = sessions.filter((s) => s.id !== id);
+        if (currentSessionId === id) {
+          currentSessionId = sessions[0]?.id || null;
+          stopSpeaking();
+          renderChat();
+        }
+        saveSessions();
+        return;
+      }
+
+      const openEl = e.target.closest("[data-open-chat]");
+      if (openEl && !isBusy) {
+        currentSessionId = openEl.dataset.openChat;
+        stopSpeaking();
+        clearAttachment();
+        closeDrawer();
+        renderChat();
+      }
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      if (isBusy) return;
+      sessions = [];
+      currentSessionId = null;
+      stopSpeaking();
+      saveSessions();
+      renderChat();
+      closeDrawer();
+    });
 
     /* QR Code & Print Poster */
     function openQrModal() {
@@ -1263,7 +1758,7 @@
             .qr { border: 3px solid #0f172a; border-radius: 24px; padding: 20px; display: inline-block; margin-bottom: 24px; }
             .qr img { width: 320px; height: 320px; display: block; }
             .url { font-size: 22px; font-weight: 700; color: #4338ca; margin-bottom: 28px; }
-            .features { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; max-width: 620px; margin: 0 auto 36px; }
+            .features { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; max-width: 640px; margin: 0 auto 36px; }
             .pill { border: 1.5px solid #cbd5e1; border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 600; color: #1e293b; }
             .credit { font-size: 16px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 18px; max-width: 480px; margin: 0 auto; }
           </style>
@@ -1276,10 +1771,11 @@
           <div class="url">${url}</div>
           <div class="features">
             <span class="pill">5 Indian Languages</span>
+            <span class="pill">Age-Adaptive AI</span>
             <span class="pill">Voice Assistant</span>
             <span class="pill">Camera Diagram Solver</span>
             <span class="pill">Science Quiz Tutor</span>
-            <span class="pill">Adaptive Memory</span>
+            <span class="pill">Chat History &amp; Memory</span>
           </div>
           <div class="credit"><strong>Coded &amp; Built by Ashwin</strong> • Concept by Kanha</div>
         </body>
@@ -1288,7 +1784,7 @@
       win.document.close();
     });
 
-    /* Quiz Mode Toggle */
+    /* Quiz Mode */
     quizBtn.addEventListener("click", () => {
       quizMode = !quizMode;
       quizBtn.classList.toggle("quiz-on", quizMode);
@@ -1318,7 +1814,6 @@
         cameraInput.click();
         return;
       }
-
       try {
         camStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
@@ -1374,7 +1869,7 @@
     function refreshVoiceList() {
       if (!("speechSynthesis" in window)) return;
       availableVoices = window.speechSynthesis.getVoices() || [];
-      const prefs = (UI_TEXT[state.language] || UI_TEXT.hinglish).ttsPrefs;
+      const prefs = (UI_TEXT[language] || UI_TEXT.hinglish).ttsPrefs;
 
       const sorted = [...availableVoices].sort((a, b) => {
         const aMatch = prefs.findIndex((p) => a.lang.toLowerCase().startsWith(p.toLowerCase().split("-")[0]));
@@ -1392,12 +1887,7 @@
         opt.textContent = `${v.name} (${v.lang})`;
         voiceSelect.appendChild(opt);
       }
-
-      if (voiceCfg.voiceURI && sorted.some((v) => v.voiceURI === voiceCfg.voiceURI)) {
-        voiceSelect.value = voiceCfg.voiceURI;
-      } else {
-        voiceSelect.value = "";
-      }
+      voiceSelect.value = voiceCfg.voiceURI && sorted.some((v) => v.voiceURI === voiceCfg.voiceURI) ? voiceCfg.voiceURI : "";
     }
 
     function pickBestVoice() {
@@ -1408,7 +1898,7 @@
         const exact = availableVoices.find((v) => v.voiceURI === voiceCfg.voiceURI);
         if (exact) return exact;
       }
-      const prefs = (UI_TEXT[state.language] || UI_TEXT.hinglish).ttsPrefs;
+      const prefs = (UI_TEXT[language] || UI_TEXT.hinglish).ttsPrefs;
       for (const p of prefs) {
         const exact = availableVoices.find((v) => v.lang.toLowerCase() === p.toLowerCase());
         if (exact) return exact;
@@ -1438,12 +1928,8 @@
       for (const part of parts) {
         const p = part.trim();
         if (!p) continue;
-        if ((current + " " + p).trim().length <= maxLen) {
-          current = (current + " " + p).trim();
-        } else {
-          if (current) chunks.push(current);
-          current = p;
-        }
+        if ((current + " " + p).trim().length <= maxLen) current = (current + " " + p).trim();
+        else { if (current) chunks.push(current); current = p; }
       }
       if (current) chunks.push(current);
       return chunks;
@@ -1462,9 +1948,7 @@
     function stopSpeaking() {
       speakSessionId++;
       activeSpeakIdx = -1;
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       updateSpeakingUI();
     }
 
@@ -1490,24 +1974,16 @@
           return;
         }
         const utter = new SpeechSynthesisUtterance(chunks[i++]);
-        if (voice) {
-          utter.voice = voice;
-          utter.lang = voice.lang;
-        } else {
-          utter.lang = (UI_TEXT[state.language] || UI_TEXT.hinglish).recLang;
-        }
+        if (voice) { utter.voice = voice; utter.lang = voice.lang; }
+        else utter.lang = (UI_TEXT[language] || UI_TEXT.hinglish).recLang;
         utter.rate = voiceCfg.rate;
         utter.pitch = voiceCfg.pitch;
         utter.onend = nextChunk;
         utter.onerror = () => {
-          if (session === speakSessionId) {
-            activeSpeakIdx = -1;
-            updateSpeakingUI();
-          }
+          if (session === speakSessionId) { activeSpeakIdx = -1; updateSpeakingUI(); }
         };
         window.speechSynthesis.speak(utter);
       }
-
       nextChunk();
     }
 
@@ -1534,52 +2010,36 @@
 
     voiceOptBtn.addEventListener("click", openVoiceModal);
     closeVoiceModal.addEventListener("click", hideVoiceModal);
-    voiceModal.addEventListener("click", (e) => {
-      if (e.target === voiceModal) hideVoiceModal();
-    });
+    voiceModal.addEventListener("click", (e) => { if (e.target === voiceModal) hideVoiceModal(); });
 
     autoSpeakToggle.addEventListener("change", () => {
       voiceCfg.autoSpeak = autoSpeakToggle.checked;
       saveVoiceCfg();
       if (!voiceCfg.autoSpeak) stopSpeaking();
     });
-
-    voiceSelect.addEventListener("change", () => {
-      voiceCfg.voiceURI = voiceSelect.value;
-      saveVoiceCfg();
-    });
-
+    voiceSelect.addEventListener("change", () => { voiceCfg.voiceURI = voiceSelect.value; saveVoiceCfg(); });
     rateSlider.addEventListener("input", () => {
       voiceCfg.rate = Number(rateSlider.value);
       rateVal.textContent = `${voiceCfg.rate.toFixed(2).replace(/\.00$/, ".0")}x`;
       saveVoiceCfg();
     });
-
     pitchSlider.addEventListener("input", () => {
       voiceCfg.pitch = Number(pitchSlider.value);
       pitchVal.textContent = `${voiceCfg.pitch.toFixed(2).replace(/\.00$/, ".0")}`;
       saveVoiceCfg();
     });
-
-    testVoiceBtn.addEventListener("click", () => {
-      const sample = (UI_TEXT[state.language] || UI_TEXT.hinglish).sample;
-      speakText(sample, -2);
-    });
-
+    testVoiceBtn.addEventListener("click", () => speakText((UI_TEXT[language] || UI_TEXT.hinglish).sample, -2));
     resetVoiceBtn.addEventListener("click", () => {
       voiceCfg = { autoSpeak: false, voiceURI: "", rate: 1, pitch: 1 };
       saveVoiceCfg();
       openVoiceModal();
     });
-
     stopSpeakBtn.addEventListener("click", stopSpeaking);
 
     /* Mic Recognition */
     function stopMic(cancelSend = true) {
       manualStopRec = cancelSend;
-      if (recognition && isRecording) {
-        try { recognition.stop(); } catch (_) {}
-      }
+      if (recognition && isRecording) { try { recognition.stop(); } catch (_) {} }
       isRecording = false;
       micBtn.classList.remove("recording");
       applyLanguageUI();
@@ -1587,10 +2047,7 @@
 
     micBtn.addEventListener("click", () => {
       if (isBusy) return;
-      if (isRecording) {
-        stopMic(false);
-        return;
-      }
+      if (isRecording) { stopMic(false); return; }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
@@ -1601,18 +2058,16 @@
       stopSpeaking();
       manualStopRec = false;
       recognition = new SpeechRec();
-      recognition.lang = (UI_TEXT[state.language] || UI_TEXT.hinglish).recLang;
+      recognition.lang = (UI_TEXT[language] || UI_TEXT.hinglish).recLang;
       recognition.interimResults = true;
       recognition.continuous = false;
 
       let finalTranscript = "";
-
       recognition.onstart = () => {
         isRecording = true;
         micBtn.classList.add("recording");
         promptInput.placeholder = "Listening... boliye";
       };
-
       recognition.onresult = (event) => {
         let interim = "";
         finalTranscript = "";
@@ -1625,28 +2080,19 @@
         promptInput.style.height = "auto";
         promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
       };
-
       recognition.onerror = () => {
         isRecording = false;
         micBtn.classList.remove("recording");
         applyLanguageUI();
       };
-
       recognition.onend = () => {
         isRecording = false;
         micBtn.classList.remove("recording");
         applyLanguageUI();
         const spoken = promptInput.value.trim();
-        if (spoken && !manualStopRec && !isBusy) {
-          sendMessage(spoken, true);
-        }
+        if (spoken && !manualStopRec && !isBusy) sendMessage(spoken, true);
       };
-
-      try {
-        recognition.start();
-      } catch (_) {
-        stopMic(true);
-      }
+      try { recognition.start(); } catch (_) { stopMic(true); }
     });
 
     /* Memory */
@@ -1655,17 +2101,13 @@
       for (const raw of items || []) {
         const clean = String(raw || "").trim();
         if (!clean) continue;
-        const exists = memories.some((m) => m.toLowerCase() === clean.toLowerCase());
-        if (!exists) {
+        if (!memories.some((m) => m.toLowerCase() === clean.toLowerCase())) {
           memories.push(clean);
           added = true;
         }
       }
       if (memories.length > 30) memories = memories.slice(-30);
-      if (added) {
-        saveMemories();
-        renderMemoryList();
-      }
+      if (added) { saveMemories(); renderMemoryList(); }
       return added;
     }
 
@@ -1701,9 +2143,7 @@
 
     memoryBtn.addEventListener("click", openMemoryModal);
     closeMemModal.addEventListener("click", hideMemoryModal);
-    memoryModal.addEventListener("click", (e) => {
-      if (e.target === memoryModal) hideMemoryModal();
-    });
+    memoryModal.addEventListener("click", (e) => { if (e.target === memoryModal) hideMemoryModal(); });
 
     trainForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1716,8 +2156,7 @@
     memList.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-del-mem]");
       if (!btn) return;
-      const idx = Number(btn.dataset.delMem);
-      memories.splice(idx, 1);
+      memories.splice(Number(btn.dataset.delMem), 1);
       saveMemories();
       renderMemoryList();
     });
@@ -1729,11 +2168,9 @@
     });
 
     function applyLanguageUI() {
-      const cfg = UI_TEXT[state.language] || UI_TEXT.hinglish;
-      langSelect.value = state.language;
-      if (!isRecording) {
-        promptInput.placeholder = quizMode ? cfg.quizPlaceholder : cfg.placeholder;
-      }
+      const cfg = UI_TEXT[language] || UI_TEXT.hinglish;
+      langSelect.value = language;
+      if (!isRecording) promptInput.placeholder = quizMode ? cfg.quizPlaceholder : cfg.placeholder;
     }
 
     function escapeHtml(str) {
@@ -1767,7 +2204,6 @@
       let html = "";
       let inUl = false;
       let inOl = false;
-
       const closeLists = () => {
         if (inUl) { html += "</ul>"; inUl = false; }
         if (inOl) { html += "</ol>"; inOl = false; }
@@ -1778,10 +2214,8 @@
         const ulMatch = rawLine.match(/^\s*[-*•]\s+(.*)$/);
         const olMatch = rawLine.match(/^\s*\d+\.\s+(.*)$/);
 
-        if (headingMatch) {
-          closeLists();
-          html += `<h3>${formatInline(headingMatch[1])}</h3>`;
-        } else if (ulMatch) {
+        if (headingMatch) { closeLists(); html += `<h3>${formatInline(headingMatch[1])}</h3>`; }
+        else if (ulMatch) {
           if (inOl) { html += "</ol>"; inOl = false; }
           if (!inUl) { html += "<ul>"; inUl = true; }
           html += `<li>${formatInline(ulMatch[1])}</li>`;
@@ -1789,29 +2223,21 @@
           if (inUl) { html += "</ul>"; inUl = false; }
           if (!inOl) { html += "<ol>"; inOl = true; }
           html += `<li>${formatInline(olMatch[1])}</li>`;
-        } else if (rawLine.trim() === "") {
-          closeLists();
-        } else if (rawLine.trim().startsWith("@@CODEBLOCK_")) {
-          closeLists();
-          html += rawLine.trim();
-        } else {
-          closeLists();
-          html += `<p>${formatInline(rawLine)}</p>`;
-        }
+        } else if (rawLine.trim() === "") { closeLists(); }
+        else if (rawLine.trim().startsWith("@@CODEBLOCK_")) { closeLists(); html += rawLine.trim(); }
+        else { closeLists(); html += `<p>${formatInline(rawLine)}</p>`; }
       }
       closeLists();
 
-      codeBlocks.forEach((block, i) => {
-        html = html.replace(`@@CODEBLOCK_${i}@@`, block);
-      });
-
+      codeBlocks.forEach((block, i) => { html = html.replace(`@@CODEBLOCK_${i}@@`, block); });
       return html;
     }
 
     function downloadNotes(idx) {
-      const botMsg = state.messages[idx];
+      const msgs = getActiveMessages();
+      const botMsg = msgs[idx];
       if (!botMsg) return;
-      const prevMsg = state.messages[idx - 1];
+      const prevMsg = msgs[idx - 1];
       const question = prevMsg && prevMsg.role === "user" ? prevMsg.text : "Believe AI Study Notes";
       const cleanAnswer = String(botMsg.text || "").replace(/\*\*/g, "");
       const content = [
@@ -1819,6 +2245,7 @@
         "         BELIEVE AI - STUDY NOTES        ",
         "=========================================",
         `Date: ${new Date().toLocaleString("en-IN")}`,
+        profile && !profile.guest ? `User: ${profile.name} (${profile.age} yrs)` : "User: Guest",
         `Question: ${question}`,
         "-----------------------------------------",
         "",
@@ -1841,15 +2268,19 @@
 
     function renderChat() {
       chatBox.innerHTML = "";
-      if (state.messages.length === 0) {
-        const cfg = UI_TEXT[state.language] || UI_TEXT.hinglish;
+      const msgs = getActiveMessages();
+      if (msgs.length === 0) {
+        const cfg = UI_TEXT[language] || UI_TEXT.hinglish;
+        const greeting = profile && !profile.guest && profile.name
+          ? `Hello ${profile.name}! ${cfg.heading}`
+          : cfg.heading;
         const welcome = document.createElement("div");
         welcome.className = "welcome";
         welcome.innerHTML = `
           <div class="welcome-logo">
             <img src="logo.png" alt="Believe AI" onerror="this.remove();" />
           </div>
-          <h1>${escapeHtml(cfg.heading)}</h1>
+          <h1>${escapeHtml(greeting)}</h1>
           <p>${escapeHtml(cfg.sub)}</p>
           <div class="suggestions">
             ${cfg.suggestions.map((s) => `<button type="button" class="suggestion">${escapeHtml(s)}</button>`).join("")}
@@ -1862,7 +2293,7 @@
         return;
       }
 
-      state.messages.forEach((m, idx) => {
+      msgs.forEach((m, idx) => {
         const wrap = document.createElement("div");
         wrap.className = `msg ${m.role === "user" ? "user" : "bot"}`;
 
@@ -1870,14 +2301,9 @@
           const body = document.createElement("div");
           body.className = "msg-body";
           let inner = "";
-          if (m.previewUrl) {
-            inner += `<img src="${m.previewUrl}" alt="Uploaded" class="user-img" />`;
-          } else if (m.hadImage) {
-            inner += `<p><em>[Photo attached]</em></p>`;
-          }
-          if (m.text) {
-            inner += `<p>${escapeHtml(m.text).replace(/\n/g, "<br>")}</p>`;
-          }
+          if (m.previewUrl) inner += `<img src="${m.previewUrl}" alt="Uploaded" class="user-img" />`;
+          else if (m.hadImage) inner += `<p><em>[Photo attached]</em></p>`;
+          if (m.text) inner += `<p>${escapeHtml(m.text).replace(/\n/g, "<br>")}</p>`;
           body.innerHTML = inner;
           wrap.appendChild(body);
         } else {
@@ -1897,9 +2323,7 @@
             <button type="button" class="copy-btn ${isSpeakingThis ? "speaking" : ""}" data-speak-msg="${idx}">${isSpeakingThis ? "■ Stop" : "🔊 Listen"}</button>
             <button type="button" class="copy-btn" data-save-msg="${idx}">⬇ Notes</button>
           `;
-          if (m.learned) {
-            footerHtml += `<span class="mem-pill">Memory updated</span>`;
-          }
+          if (m.learned) footerHtml += `<span class="mem-pill">Memory updated</span>`;
           if (Array.isArray(m.sources) && m.sources.length > 0) {
             footerHtml += m.sources
               .map((s) => `<a class="source-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a>`)
@@ -1911,7 +2335,6 @@
           wrap.appendChild(avatar);
           wrap.appendChild(body);
         }
-
         chatBox.appendChild(wrap);
       });
 
@@ -1980,11 +2403,12 @@
     removeAttach.addEventListener("click", clearAttachment);
 
     chatBox.addEventListener("click", async (e) => {
+      const msgs = getActiveMessages();
       const speakBtn = e.target.closest("[data-speak-msg]");
       if (speakBtn) {
         const idx = Number(speakBtn.dataset.speakMsg);
         if (activeSpeakIdx === idx) stopSpeaking();
-        else speakText(state.messages[idx]?.text || "", idx);
+        else speakText(msgs[idx]?.text || "", idx);
         return;
       }
 
@@ -1998,8 +2422,7 @@
 
       const msgBtn = e.target.closest("[data-copy-msg]");
       if (msgBtn) {
-        const idx = Number(msgBtn.dataset.copyMsg);
-        await navigator.clipboard.writeText(state.messages[idx]?.text || "");
+        await navigator.clipboard.writeText(msgs[Number(msgBtn.dataset.copyMsg)]?.text || "");
         msgBtn.textContent = "Copied";
         setTimeout(() => (msgBtn.textContent = "Copy"), 1200);
         return;
@@ -2044,6 +2467,8 @@
       promptInput.style.height = "auto";
       clearAttachment();
 
+      const session = ensureActiveSession(text || "Photo Analysis");
+
       const userMsg = {
         role: "user",
         text: text || "Please analyze this image and explain it clearly."
@@ -2053,8 +2478,8 @@
         userMsg.previewUrl = attached.previewUrl;
       }
 
-      state.messages.push(userMsg);
-      saveState();
+      session.messages.push(userMsg);
+      saveSessions();
       renderChat();
       appendTyping();
 
@@ -2062,21 +2487,24 @@
       let replyIdx = -1;
 
       try {
-        const recent = state.messages.slice(-20);
+        const recent = session.messages.slice(-20);
         const recentHistory = recent.map((m, i) => ({
           role: m.role,
           text: m.text,
           image: i >= recent.length - 2 && m.image ? m.image : undefined
         }));
 
-        const effectiveMemories = quizMode ? [...memories, QUIZ_TUTOR_RULE] : memories;
+        const effectiveMemories = [...memories];
+        const profileRule = buildProfileRule();
+        if (profileRule) effectiveMemories.push(profileRule);
+        if (quizMode) effectiveMemories.push(QUIZ_TUTOR_RULE);
 
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             history: recentHistory,
-            language: state.language,
+            language,
             memories: effectiveMemories
           })
         });
@@ -2089,23 +2517,24 @@
         const learned = addMemories(data.newMemories);
         replyText = data.reply || "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.";
 
-        state.messages.push({
+        session.messages.push({
           role: "model",
           text: replyText,
           sources: Array.isArray(data.sources) ? data.sources : [],
           learned
         });
-        replyIdx = state.messages.length - 1;
+        replyIdx = session.messages.length - 1;
       } catch (_) {
         removeTyping();
         replyText = "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.";
-        state.messages.push({
+        session.messages.push({
           role: "model",
           text: replyText
         });
-        replyIdx = state.messages.length - 1;
+        replyIdx = session.messages.length - 1;
       } finally {
-        saveState();
+        session.updatedAt = Date.now();
+        saveSessions();
         renderChat();
         isBusy = false;
         sendBtn.disabled = false;
@@ -2118,22 +2547,14 @@
     }
 
     langSelect.addEventListener("change", () => {
-      state.language = langSelect.value;
-      saveState();
+      language = langSelect.value;
+      saveLang();
       applyLanguageUI();
       refreshVoiceList();
-      if (state.messages.length === 0) renderChat();
+      if (getActiveMessages().length === 0) renderChat();
     });
 
-    clearBtn.addEventListener("click", () => {
-      if (isBusy) return;
-      stopSpeaking();
-      stopMic(true);
-      state.messages = [];
-      clearAttachment();
-      saveState();
-      renderChat();
-    });
+    clearBtn.addEventListener("click", startNewChat);
 
     composer.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -2154,6 +2575,8 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        closeDrawer();
+        hideProfileModal();
         hideMemoryModal();
         hideVoiceModal();
         hideCameraModal();
@@ -2162,9 +2585,15 @@
     });
 
     saveVoiceCfg();
+    updateProfileUI();
     applyLanguageUI();
     renderMemoryList();
+    renderHistoryList();
     renderChat();
+
+    if (!profile) {
+      openProfileModal();
+    }
   </script>
 </body>
 </html>
