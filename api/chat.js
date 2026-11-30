@@ -11,6 +11,8 @@ const LANGUAGE_RULES = {
     "সবসময় পরিষ্কার, স্বাভাবিক এবং প্রফেশনাল বাংলা ভাষায় উত্তর দিন।"
 };
 
+const SERVER_DOWN_MSG = "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.";
+
 let cachedModels = null;
 
 function needsLiveSearch(text) {
@@ -137,7 +139,7 @@ module.exports = async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: "GEMINI_API_KEY missing in Vercel." });
+    return res.status(200).json({ reply: SERVER_DOWN_MSG });
   }
 
   try {
@@ -198,8 +200,6 @@ module.exports = async function handler(req, res) {
     const wantSearch = needsLiveSearch(lastUserText);
 
     const models = await getAvailableModels(apiKey);
-    let lastStatus = 503;
-    let lastError = "Servers are currently busy. Please try again shortly.";
 
     for (const modelId of models) {
       const isGemini = /^gemini/i.test(modelId);
@@ -213,7 +213,6 @@ module.exports = async function handler(req, res) {
         trySearch
       );
 
-      // Agar search tool par quota (429) ya 400 aaye, toh turant bina search ke retry karo
       if (!apiRes.ok && trySearch && apiRes.status !== 401 && apiRes.status !== 403) {
         ({ apiRes, data } = await callModel(
           apiKey,
@@ -231,24 +230,16 @@ module.exports = async function handler(req, res) {
           .trim();
         const sources = extractSources(data);
         return res.status(200).json({
-          reply: reply || "I could not generate a response. Please try again.",
+          reply: reply || SERVER_DOWN_MSG,
           sources
         });
       }
 
-      lastStatus = apiRes.status;
-      lastError = data?.error?.message || lastError;
       if (apiRes.status === 401 || apiRes.status === 403) break;
     }
 
-    if (lastStatus === 429) {
-      return res.status(429).json({
-        error: "Free API limit thodi der ke liye full ho gayi hai. 1 minute baad dobara try karo."
-      });
-    }
-
-    return res.status(lastStatus).json({ error: lastError });
-  } catch (err) {
-    return res.status(500).json({ error: err.message || "Internal server error." });
+    return res.status(200).json({ reply: SERVER_DOWN_MSG });
+  } catch (_) {
+    return res.status(200).json({ reply: SERVER_DOWN_MSG });
   }
 };
