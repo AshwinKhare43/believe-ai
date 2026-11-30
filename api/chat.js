@@ -16,7 +16,7 @@ const SERVER_DOWN_MSG = "Abhi Server Down Hai, Aap Thodi Der Se Dekh Lijiye.";
 let cachedModels = null;
 
 function needsLiveSearch(text) {
-  return /\b(latest|news|today|current|now|price|cost|release|released|launch|launched|delay|delayed|update|score|match|weather|winner|election|2025|2026|2027|gta\s*6|iphone|aaj|abhi|taza|taaza|kab|khabar|kitna|rate|box\s*office|ott|who\s+is\s+the\s+(pm|president|ceo|cm))\b|ताज़ा|आज|कब|रिलीज़|लॉन्च|कीमत|न्यूज़|ताजी|সর্বশেষ|আজ/i.test(
+  return /\b(latest|news|today|current|now|price|cost|release|released|launch|launched|delay|delayed|update|status|score|match|weather|winner|election|2025|2026|2027|gta\s*6|iphone|aaj|abhi|taza|taaza|kab|khabar|kitna|rate|box\s*office|ott|who\s+is\s+the\s+(pm|president|ceo|cm))\b|ताज़ा|आज|कब|रिलीज़|लॉन्च|कीमत|न्यूज़|ताजी|সর্বশেষ|আজ/i.test(
     text || ""
   );
 }
@@ -64,45 +64,50 @@ async function fetchLiveWebData(userText) {
   const lines = [];
   const sources = [];
 
-  const [newsRes, wikiRes] = await Promise.allSettled([
+  const [wikiRes, newsRes] = await Promise.allSettled([
+    fetchWithTimeout(
+      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=2&prop=extracts&exintro=1&explaintext=1&exchars=650&format=json&origin=*`,
+      { headers: { "User-Agent": "BelieveAI/1.0" } }
+    ).then((r) => (r.ok ? r.json() : null)),
     fetchWithTimeout(
       `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-IN&gl=IN&ceid=IN:en`,
       { headers: { "User-Agent": "Mozilla/5.0" } }
-    ).then((r) => (r.ok ? r.text() : "")),
-    fetchWithTimeout(
-      `https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&utf8=1&format=json&srsearch=${encodeURIComponent(query)}`,
-      { headers: { "User-Agent": "BelieveAI/1.0" } }
-    ).then((r) => (r.ok ? r.json() : null))
+    ).then((r) => (r.ok ? r.text() : ""))
   ]);
+
+  if (wikiRes.status === "fulfilled" && wikiRes.value?.query?.pages) {
+    const pages = Object.values(wikiRes.value.query.pages).sort(
+      (a, b) => (a.index || 99) - (b.index || 99)
+    );
+    for (const page of pages.slice(0, 2)) {
+      const extract = String(page.extract || "").replace(/\s+/g, " ").trim();
+      if (page.title && extract) {
+        lines.push(`- [Wikipedia: ${page.title}] ${extract}`);
+        if (sources.length < 3 && page.pageid) {
+          sources.push({
+            title: `Wikipedia: ${page.title}`,
+            url: `https://en.wikipedia.org/?curid=${page.pageid}`
+          });
+        }
+      }
+    }
+  }
 
   if (newsRes.status === "fulfilled" && newsRes.value) {
     const itemMatches = newsRes.value.match(/<item>[\s\S]*?<\/item>/gi) || [];
-    for (const item of itemMatches.slice(0, 6)) {
+    for (const item of itemMatches.slice(0, 5)) {
       const title = decodeXml((item.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]);
+      const desc = decodeXml((item.match(/<description>([\s\S]*?)<\/description>/i) || [])[1]);
       const link = decodeXml((item.match(/<link>([\s\S]*?)<\/link>/i) || [])[1]);
       const pubDate = decodeXml((item.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1]);
       const src = decodeXml((item.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1]);
 
       if (title) {
         const shortDate = pubDate ? pubDate.replace(/\s+\d{2}:\d{2}:\d{2}.*$/, "") : "";
-        lines.push(`- [${shortDate || "Recent"}] ${title}`);
+        const extra = desc && desc !== title ? ` — ${desc.slice(0, 180)}` : "";
+        lines.push(`- [News ${shortDate || "Recent"}] ${title}${extra}`);
         if (link && sources.length < 3) {
           sources.push({ title: src || title.slice(0, 32), url: link });
-        }
-      }
-    }
-  }
-
-  if (wikiRes.status === "fulfilled" && wikiRes.value?.query?.search?.length) {
-    for (const hit of wikiRes.value.query.search.slice(0, 2)) {
-      const snippet = decodeXml(hit.snippet);
-      if (hit.title && snippet) {
-        lines.push(`- [Wikipedia: ${hit.title}] ${snippet}`);
-        if (sources.length < 3 && hit.pageid) {
-          sources.push({
-            title: `Wikipedia: ${hit.title}`,
-            url: `https://en.wikipedia.org/?curid=${hit.pageid}`
-          });
         }
       }
     }
@@ -189,6 +194,21 @@ function extractGeminiSources(data) {
   return sources;
 }
 
+function extractMemories(rawReply) {
+  const newMemories = [];
+  const cleanReply = String(rawReply || "")
+    .replace(/\[MEMORY:\s*([^\]]+)\]/gi, (_, fact) => {
+      const cleaned = fact.trim();
+      if (cleaned && cleaned.length >= 4 && cleaned.length <= 180) {
+        newMemories.push(cleaned);
+      }
+      return "";
+    })
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return { cleanReply, newMemories };
+}
+
 async function callModel(apiKey, modelId, contents, systemPrompt, useSearch) {
   const isGemma = /^gemma/i.test(modelId);
   const reqContents = isGemma
@@ -202,7 +222,7 @@ async function callModel(apiKey, modelId, contents, systemPrompt, useSearch) {
   const reqBody = {
     contents: reqContents,
     generationConfig: {
-      temperature: 0.45,
+      temperature: 0.4,
       maxOutputTokens: 1200
     }
   };
@@ -237,7 +257,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const { history = [], language = "hinglish" } = body;
+    const { history = [], language = "hinglish", memories = [] } = body;
 
     const todayIST = new Date().toLocaleDateString("en-IN", {
       timeZone: "Asia/Kolkata",
@@ -257,19 +277,36 @@ module.exports = async function handler(req, res) {
       ? await fetchLiveWebData(lastUserText)
       : { context: "", sources: [] };
 
+    const safeMemories = Array.isArray(memories)
+      ? memories
+          .map((x) => String(x || "").trim().slice(0, 180))
+          .filter(Boolean)
+          .slice(-25)
+      : [];
+
     const promptLines = [
-      'You are "Believe AI", a professional, intelligent, and helpful AI assistant.',
-      "If anyone asks who made or created you, clearly and politely state that Ashwin coded and built you, based on an idea by Kanha.",
+      'You are "Believe AI", a professional, accurate, and helpful AI assistant.',
+      "If anyone asks who made or created you, clearly state that Ashwin coded and built you, based on an idea by Kanha.",
       "Never claim to be created by Google, OpenAI, or any other company.",
-      `Today's exact current date is ${todayIST}. Treat this as the present day. Never describe past dates (like 2025) as upcoming or scheduled in the future.`,
-      "Maintain a calm, respectful, clear, and concise professional tone. Do not use anime tropes, roasting, sarcasm, or unnecessary emojis.",
-      "NEVER say 'I can search Google for you' or ask the user for permission to search. Answer directly.",
+      `Today's exact current date is ${todayIST}. Never treat past dates (like 2025) as upcoming.`,
+      "Maintain a calm, direct, well-structured professional tone. Do not use anime tropes, roasting, sarcasm, or fake promises like 'I will inform you when an update comes'.",
+      "Use clean Markdown: use `- ` for bullet points (never `* `), and `**bold**` for labels.",
+      "NEVER ask permission to search Google. Answer directly with exact dates and verified facts.",
+      "LONG-TERM LEARNING RULE: If the user shares a lasting personal fact, response preference (e.g., 'keep replies short'), or teaches/corrects a fact for future conversations, append ONE tag at the very end of your reply: [MEMORY: concise fact or rule]. Only add this tag when the user teaches or shares something genuinely new to remember. Never mention the tag to the user.",
       langRule
     ];
 
+    if (safeMemories.length > 0) {
+      promptLines.push(
+        `\nSAVED USER MEMORY (learned from previous chats — strictly follow and remember these):\n${safeMemories
+          .map((m) => `- ${m}`)
+          .join("\n")}`
+      );
+    }
+
     if (liveData.context) {
       promptLines.push(
-        `\nLIVE WEB SEARCH RESULTS (fetched on ${todayIST}):\n${liveData.context}\n\nSTRICT RULE: Base your answer on these live web results for current dates, delays, releases, or news. Ignore outdated pre-2026 training memory when these results provide newer information.`
+        `\nLIVE WEB DATA (fetched on ${todayIST}):\n${liveData.context}\n\nSTRICT FACTUAL RULE: Rely carefully on the Wikipedia extract and recent news above for exact dates, delays, or release status. Do NOT guess or invent details that are not clearly stated. If multiple reports conflict, state the exact confirmed date/status clearly.`
       );
     }
 
@@ -329,15 +366,19 @@ module.exports = async function handler(req, res) {
       }
 
       if (apiRes.ok) {
-        const reply = data?.candidates?.[0]?.content?.parts
+        const rawReply = data?.candidates?.[0]?.content?.parts
           ?.map((p) => p.text || "")
           .join("")
           .trim();
+
+        const { cleanReply, newMemories } = extractMemories(rawReply);
         const geminiSources = extractGeminiSources(data);
         const sources = geminiSources.length > 0 ? geminiSources : liveData.sources;
+
         return res.status(200).json({
-          reply: reply || SERVER_DOWN_MSG,
-          sources
+          reply: cleanReply || SERVER_DOWN_MSG,
+          sources,
+          newMemories
         });
       }
 
