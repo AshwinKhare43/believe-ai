@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Believe AI</title>
   <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#6366f1" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0b0d12;
@@ -1163,6 +1166,7 @@
 
         <input type="file" id="imageInput" accept="image/*" hidden />
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+        <input type="file" id="pdfInput" accept=".pdf,.txt" hidden />
 
         <form id="composer" class="composer-box">
           <textarea id="promptInput" rows="1" placeholder="Ask Believe AI anything..."></textarea>
@@ -1175,6 +1179,10 @@
 
               <button id="cameraBtn" type="button" class="tool-btn" title="Live Camera Scanner">
                 📷 <span>Camera</span>
+              </button>
+
+              <button id="pdfBtn" type="button" class="tool-btn" title="Upload PDF or Notes">
+                📄 <span>PDF</span>
               </button>
 
               <button id="quizBtn" type="button" class="tool-btn" title="Toggle Science Quiz Mode">
@@ -1267,11 +1275,11 @@
           </div>
           <div class="about-box">
             <h4>Tech Stack</h4>
-            <p>HTML5, CSS3, JS, Vercel Serverless, Gemini &amp; Groq APIs, Web Speech &amp; Camera APIs</p>
+            <p>HTML5, CSS3, JS, Vercel Serverless, Gemini &amp; Groq APIs, Web Speech, Camera &amp; PDF.js</p>
           </div>
           <div class="about-box">
             <h4>Key Highlights</h4>
-            <p>5 Indian Languages, 12+ Child Safety Gate, KV Directory, Live Search, Voice &amp; Quiz Tutor</p>
+            <p>Installable PWA App, PDF Reader, 5 Indian Languages, 12+ Safety Gate, KV Directory</p>
           </div>
         </div>
       </div>
@@ -1469,7 +1477,7 @@
     const UI_TEXT = {
       hinglish: {
         heading: "Main aapki kya madad kar sakta hoon?",
-        sub: "Koi bhi sawaal poochhein, camera/mic use karein ya Quiz Mode try karein.",
+        sub: "Koi bhi sawaal poochhein, PDF/camera use karein ya Quiz Mode try karein.",
         placeholder: "Believe AI se kuch bhi poochhein...",
         quizPlaceholder: "Quiz Mode ON: Koi topic likho (jaise Photosynthesis, Newton's Laws)...",
         recLang: "en-IN",
@@ -1484,7 +1492,7 @@
       },
       english: {
         heading: "How can I help you today?",
-        sub: "Ask anything, scan diagrams with Camera, use Voice, or start a Quiz.",
+        sub: "Ask anything, upload PDFs, scan diagrams with Camera, or start a Quiz.",
         placeholder: "Ask Believe AI anything...",
         quizPlaceholder: "Quiz Mode ON: Enter any topic (e.g., Solar System, Light)...",
         recLang: "en-IN",
@@ -1499,7 +1507,7 @@
       },
       hindi: {
         heading: "मैं आपकी क्या मदद कर सकता हूँ?",
-        sub: "कोई भी सवाल पूछें, कैमरा/माइक इस्तेमाल करें या क्विज़ मोड आज़माएं।",
+        sub: "कोई भी सवाल पूछें, PDF/कैमरा इस्तेमाल करें या क्विज़ मोड आज़माएं।",
         placeholder: "Believe AI से कुछ भी पूछें...",
         quizPlaceholder: "क्विज़ मोड चालू: कोई भी टॉपिक लिखें (जैसे प्रकाश संश्लेषण, सौरमंडल)...",
         recLang: "hi-IN",
@@ -1514,7 +1522,7 @@
       },
       marathi: {
         heading: "मी तुम्हाला कशी मदत करू शकतो?",
-        sub: "कोणताही प्रश्न विचारा, कॅमेरा/व्हॉइस वापरा किंवा क्विझ मोड सुरू करा.",
+        sub: "कोणताही प्रश्न विचारा, PDF/कॅमेरा वापरा किंवा क्विझ मोड सुरू करा.",
         placeholder: "Believe AI ला काहीही विचारा...",
         quizPlaceholder: "क्विझ मोड सुरू: कोणताही विषय लिहा...",
         recLang: "mr-IN",
@@ -1529,7 +1537,7 @@
       },
       bengali: {
         heading: "আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
-        sub: "যেকোনো প্রশ্ন করুন, ক্যামেরা/ভয়েস ব্যবহার করুন বা কুইজ মোড চালু করুন।",
+        sub: "যেকোনো প্রশ্ন করুন, PDF/ক্যামেরা ব্যবহার করুন বা কুইজ মোড চালু করুন।",
         placeholder: "Believe AI-কে যেকোনো কিছু জিজ্ঞাসা করুন...",
         quizPlaceholder: "কুইজ মোড চালু: যেকোনো বিষয় লিখুন...",
         recLang: "bn-IN",
@@ -1572,6 +1580,8 @@
     const clearBtn = document.getElementById("clearBtn");
     const plusBtn = document.getElementById("plusBtn");
     const cameraBtn = document.getElementById("cameraBtn");
+    const pdfBtn = document.getElementById("pdfBtn");
+    const pdfInput = document.getElementById("pdfInput");
     const quizBtn = document.getElementById("quizBtn");
     const quizBanner = document.getElementById("quizBanner");
     const imageInput = document.getElementById("imageInput");
@@ -1654,6 +1664,49 @@
       }
       return "https://believe-ai.vercel.app";
     }
+
+    /* PWA Service Worker */
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    /* PDF & TXT Notes Reader */
+    pdfBtn.addEventListener("click", () => pdfInput.click());
+
+    pdfInput.addEventListener("change", async () => {
+      const file = pdfInput.files?.[0];
+      if (!file) return;
+      try {
+        let extracted = "";
+        if (file.name.toLowerCase().endsWith(".txt")) {
+          extracted = await file.text();
+        } else {
+          pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const maxPages = Math.min(pdf.numPages, 15);
+          for (let p = 1; p <= maxPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            extracted += content.items.map((it) => it.str).join(" ") + "\n";
+          }
+        }
+        const trimmed = extracted.replace(/\s+/g, " ").trim().slice(0, 10000);
+        if (!trimmed) {
+          alert("Is PDF mein readable text nahi mila (scanned image PDF ho sakti hai).");
+          return;
+        }
+        promptInput.value = `Is document (${file.name}) ko samjho aur short summary + 5 important questions banao:\n\n${trimmed}`;
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+        promptInput.focus();
+      } catch (_) {
+        alert("PDF read karne mein error aaya. Koi aur PDF try karein.");
+      } finally {
+        pdfInput.value = "";
+      }
+    });
 
     /* Theme Toggle */
     function loadTheme() {
@@ -2128,12 +2181,12 @@
           <div class="qr"><img src="${qrSrc}" onload="setTimeout(() => window.print(), 300)" /></div>
           <div class="url">${url}</div>
           <div class="features">
+            <span class="pill">Installable Mobile App</span>
+            <span class="pill">PDF &amp; Notes Reader</span>
             <span class="pill">5 Indian Languages</span>
             <span class="pill">12+ Child Safety Gate</span>
-            <span class="pill">Voice Assistant</span>
-            <span class="pill">Camera Diagram Solver</span>
+            <span class="pill">Voice &amp; Camera Scanner</span>
             <span class="pill">Science Quiz Tutor</span>
-            <span class="pill">Chat History &amp; PDF Export</span>
           </div>
           <div class="credit"><strong>Coded &amp; Built by Ashwin Khare (Class 8)</strong> • Concept by Kanha</div>
         </body>
