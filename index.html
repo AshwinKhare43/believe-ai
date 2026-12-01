@@ -8,6 +8,9 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#6366f1" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg: #0b0d12;
@@ -180,6 +183,12 @@
       background: rgba(99, 102, 241, 0.12);
     }
 
+    .top-btn.cloud-synced {
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.1);
+    }
+
     .mem-count {
       background: rgba(99, 102, 241, 0.2);
       color: var(--accent);
@@ -337,7 +346,7 @@
     }
 
     .drawer-user {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -798,7 +807,7 @@
     .modal-card {
       width: 100%;
       max-width: 500px;
-      max-height: 86vh;
+      max-height: 88vh;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
@@ -833,10 +842,61 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 12px;
     }
 
     .modal-note { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+
+    .google-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .google-btn:hover { background: #f1f5f9; transform: translateY(-1px); }
+
+    .cloud-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    .cloud-card strong { color: var(--success); display: block; font-size: 0.83rem; }
+    .cloud-card span { color: var(--muted); font-size: 0.74rem; }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .or-divider::before, .or-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
 
     .age-badge {
       display: inline-flex;
@@ -1122,7 +1182,7 @@
               <img src="logo.png" alt="Believe AI" onerror="this.remove();" />
             </div>
             <span class="brand-name">Believe AI</span>
-            <span class="live-pill" title="Dual-AI Engine Active">
+            <span class="live-pill" title="Dual-AI Engine & Cloud Sync Active">
               <span class="live-dot"></span> Online
             </span>
           </div>
@@ -1131,8 +1191,8 @@
         <div class="top-actions">
           <button id="themeBtn" type="button" class="icon-btn" title="Switch Light / Dark Mode">☀️</button>
           <button id="aboutBtn" type="button" class="icon-btn" title="About Project & Architecture">ℹ️</button>
-          <button id="profileBtn" type="button" class="top-btn" title="Login & Age Verification (12+)">
-            👤 <span id="profileBtnText">Login</span>
+          <button id="profileBtn" type="button" class="top-btn" title="Google Cloud Login & 12+ Age Verification">
+            <span id="profileIcon">👤</span> <span id="profileBtnText">Login</span>
           </button>
           <button id="qrBtn" type="button" class="top-btn" title="Exhibition QR Code">
             📱 <span class="hide-sm">QR</span>
@@ -1254,9 +1314,9 @@
         </p>
 
         <div class="setting-row">
-          <div class="setting-label">System Architecture (Fail-Safe Dual API)</div>
+          <div class="setting-label">System Architecture (Fail-Safe Dual API + Cloud Sync)</div>
           <div class="arch-flow">
-            <span class="arch-node">Frontend UI</span>
+            <span class="arch-node">PWA + Firebase</span>
             <span class="arch-arrow">→</span>
             <span class="arch-node">Vercel API</span>
             <span class="arch-arrow">→</span>
@@ -1275,11 +1335,11 @@
           </div>
           <div class="about-box">
             <h4>Tech Stack</h4>
-            <p>HTML5, CSS3, JS, Vercel Serverless, Gemini &amp; Groq APIs, Web Speech, Camera &amp; PDF.js</p>
+            <p>HTML5, CSS3, JS, Firebase Auth &amp; Firestore, Vercel Serverless, Gemini &amp; Groq APIs</p>
           </div>
           <div class="about-box">
             <h4>Key Highlights</h4>
-            <p>Installable PWA App, PDF Reader, 5 Indian Languages, 12+ Safety Gate, KV Directory</p>
+            <p>Google Cloud Sync, PWA App, PDF Reader, 5 Languages, 12+ Safety Gate, KV Directory</p>
           </div>
         </div>
       </div>
@@ -1290,20 +1350,37 @@
     </div>
   </div>
 
-  <!-- Quick Login & 12+ Age Gate Modal -->
+  <!-- Cloud Login & 12+ Age Gate Modal -->
   <div id="profileModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>👤 User Login &amp; Age Verification</h2>
+        <h2>☁️ Cloud Login &amp; Age Verification</h2>
         <button id="closeProfileModal" type="button" class="modal-close">×</button>
       </div>
 
       <form id="profileForm">
         <div class="modal-body">
           <div class="age-badge">🛡️ Child Safety Policy: Minimum age 12+ years required</div>
-          <p class="modal-note">
-            Apna naam aur age darj karein. Believe AI aapki age ke hisaab se explanations adjust karta hai.
-          </p>
+
+          <div id="googleLoggedBox" class="cloud-card" style="display:none;">
+            <div>
+              <strong id="googleUserTitle">☁️ Google Cloud Connected</strong>
+              <span id="googleUserEmail">Chats &amp; memory sync across devices</span>
+            </div>
+            <button id="googleSignOutBtn" type="button" class="danger-btn">Sign Out</button>
+          </div>
+
+          <button id="googleSignInBtn" type="button" class="google-btn">
+            <svg width="18" height="18" viewBox="0 0 48 48">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span id="googleBtnLabel">Continue with Google (Cloud Sync)</span>
+          </button>
+
+          <div id="orDivider" class="or-divider">or continue locally</div>
 
           <div class="setting-row">
             <label class="setting-label" for="profName">Your Name</label>
@@ -1328,7 +1405,7 @@
           </div>
         </div>
         <div class="modal-foot">
-          <button id="logoutBtn" type="button" class="danger-btn" style="display:none;">Logout</button>
+          <button id="logoutBtn" type="button" class="danger-btn" style="display:none;">Reset Profile</button>
           <button id="guestBtn" type="button" class="ghost-btn">Guest Mode (12+)</button>
           <button type="submit" class="primary-btn">Verify &amp; Continue</button>
         </div>
@@ -1356,7 +1433,7 @@
       </div>
       <div class="modal-body">
         <p class="modal-note">
-          Believe AI aapki chats se important facts, pasand aur corrections apne aap yaad rakhta hai (+ New Chat ke baad bhi). Aap yahan khud bhi naye rules add kar sakte hain.
+          Believe AI aapki chats se important facts, pasand aur corrections apne aap yaad rakhta hai (+ New Chat ke baad bhi). Google login hone par ye cloud mein bhi sync hoti hai.
         </p>
         <form id="trainForm" class="train-form">
           <input id="trainInput" class="train-input" type="text" placeholder="Jaise: Hamesha short bullet points mein jawab do..." maxlength="180" />
@@ -1460,6 +1537,28 @@
   </div>
 
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDnxI86WwbM9tGuTWoDcgPzq2IpFOE6SXI",
+      authDomain: "believe-ai-998ce.firebaseapp.com",
+      projectId: "believe-ai-998ce",
+      storageBucket: "believe-ai-998ce.firebasestorage.app",
+      messagingSenderId: "1045437505628",
+      appId: "1:1045437505628:web:eeb15adbf4869b3e338699"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let currentCloudUser = null;
+    let syncTimer = null;
+
+    try {
+      if (window.firebase) {
+        firebase.initializeApp(firebaseConfig);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+      }
+    } catch (_) {}
+
     const MIN_AGE = 12;
     const SESSIONS_KEY = "believe_ai_sessions_v3";
     const PROFILE_KEY = "believe_ai_profile_v1";
@@ -1608,10 +1707,18 @@
     const drawerUserLabel = document.getElementById("drawerUserLabel");
 
     const profileBtn = document.getElementById("profileBtn");
+    const profileIcon = document.getElementById("profileIcon");
     const profileBtnText = document.getElementById("profileBtnText");
     const profileModal = document.getElementById("profileModal");
     const closeProfileModal = document.getElementById("closeProfileModal");
     const profileForm = document.getElementById("profileForm");
+    const googleSignInBtn = document.getElementById("googleSignInBtn");
+    const googleBtnLabel = document.getElementById("googleBtnLabel");
+    const googleLoggedBox = document.getElementById("googleLoggedBox");
+    const googleUserTitle = document.getElementById("googleUserTitle");
+    const googleUserEmail = document.getElementById("googleUserEmail");
+    const googleSignOutBtn = document.getElementById("googleSignOutBtn");
+    const orDivider = document.getElementById("orDivider");
     const profName = document.getElementById("profName");
     const profAge = document.getElementById("profAge");
     const profRole = document.getElementById("profRole");
@@ -1664,6 +1771,144 @@
       }
       return "https://believe-ai.vercel.app";
     }
+
+    /* Cloud Sync Helpers (Firestore) */
+    function getSanitizedSessions() {
+      return sessions.slice(0, 25).map((s) => ({
+        id: s.id,
+        title: s.title,
+        updatedAt: s.updatedAt,
+        messages: s.messages.map((m) => {
+          const copy = { role: m.role, text: m.text };
+          if (m.image || m.hadImage) copy.hadImage = true;
+          if (m.learned) copy.learned = true;
+          if (Array.isArray(m.sources) && m.sources.length) copy.sources = m.sources;
+          return copy;
+        })
+      }));
+    }
+
+    function scheduleCloudSync() {
+      if (!fbDb || !currentCloudUser || !profile || profile.guest) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          await fbDb.collection("users").doc(currentCloudUser.uid).set(
+            {
+              profile: {
+                name: profile.name,
+                age: profile.age,
+                role: profile.role,
+                email: currentCloudUser.email || ""
+              },
+              sessions: getSanitizedSessions(),
+              memories: memories.slice(-30),
+              updatedAt: Date.now()
+            },
+            { merge: true }
+          );
+        } catch (_) {}
+      }, 600);
+    }
+
+    async function loadFromCloud(user) {
+      if (!fbDb || !user) return;
+      try {
+        const snap = await fbDb.collection("users").doc(user.uid).get();
+        if (snap.exists) {
+          const data = snap.data() || {};
+          if (data.profile && Number(data.profile.age) >= MIN_AGE) {
+            saveProfile(
+              {
+                name: data.profile.name || user.displayName || "Student",
+                age: Number(data.profile.age),
+                role: data.profile.role || "Student",
+                email: user.email || "",
+                uid: user.uid,
+                guest: false
+              },
+              false
+            );
+          }
+
+          if (Array.isArray(data.sessions) && data.sessions.length > 0) {
+            const byId = new Map();
+            [...data.sessions, ...sessions].forEach((s) => {
+              if (!s || !s.id) return;
+              const prev = byId.get(s.id);
+              if (!prev || (s.updatedAt || 0) >= (prev.updatedAt || 0)) {
+                byId.set(s.id, s);
+              }
+            });
+            sessions = Array.from(byId.values())
+              .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+              .slice(0, 30);
+            if (!currentSessionId && sessions[0]) currentSessionId = sessions[0].id;
+            saveSessions(false);
+            renderChat();
+          }
+
+          if (Array.isArray(data.memories) && data.memories.length > 0) {
+            const merged = new Set([...data.memories, ...memories]);
+            memories = Array.from(merged).slice(-30);
+            saveMemories(false);
+            renderMemoryList();
+          }
+        }
+
+        if (profile && !profile.guest && Number(profile.age) >= MIN_AGE) {
+          hideProfileModal();
+          scheduleCloudSync();
+        } else {
+          openProfileModal();
+          if (user.displayName && !profName.value) profName.value = user.displayName;
+        }
+      } catch (_) {}
+    }
+
+    if (fbAuth) {
+      fbAuth.onAuthStateChanged((user) => {
+        currentCloudUser = user || null;
+        updateProfileUI();
+        if (user) {
+          loadFromCloud(user);
+        }
+      });
+    }
+
+    googleSignInBtn.addEventListener("click", async () => {
+      if (!fbAuth) {
+        alert("Firebase load nahi ho paya. Internet connection check karke page refresh karein.");
+        return;
+      }
+      googleBtnLabel.textContent = "Connecting to Google...";
+      googleSignInBtn.disabled = true;
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const res = await fbAuth.signInWithPopup(provider);
+        currentCloudUser = res.user;
+        updateProfileUI();
+        await loadFromCloud(res.user);
+      } catch (err) {
+        if (err?.code === "auth/unauthorized-domain") {
+          alert("Firebase Console → Authentication → Settings → Authorized domains mein apna website domain add karein.");
+        } else if (err?.code !== "auth/popup-closed-by-user") {
+          alert("Google Sign-In failed: " + (err?.message || "Please try again."));
+        }
+      } finally {
+        googleBtnLabel.textContent = "Continue with Google (Cloud Sync)";
+        googleSignInBtn.disabled = false;
+      }
+    });
+
+    googleSignOutBtn.addEventListener("click", async () => {
+      if (fbAuth) {
+        try { await fbAuth.signOut(); } catch (_) {}
+      }
+      currentCloudUser = null;
+      saveProfile({ guest: true }, false);
+      hideProfileModal();
+    });
 
     /* PWA Service Worker */
     if ("serviceWorker" in navigator) {
@@ -1811,7 +2056,7 @@
       return null;
     }
 
-    function saveProfile(obj) {
+    function saveProfile(obj, sync = true) {
       profile = obj;
       try {
         if (obj) localStorage.setItem(PROFILE_KEY, JSON.stringify(obj));
@@ -1819,6 +2064,7 @@
       } catch (_) {}
       updateProfileUI();
       if (getActiveMessages().length === 0) renderChat();
+      if (sync) scheduleCloudSync();
     }
 
     function loadSessions() {
@@ -1832,25 +2078,12 @@
       return [];
     }
 
-    function saveSessions() {
+    function saveSessions(sync = true) {
       try {
-        const safe = sessions.slice(0, 30).map((s) => ({
-          id: s.id,
-          title: s.title,
-          updatedAt: s.updatedAt,
-          messages: s.messages.map((m) => {
-            const copy = { ...m };
-            if (copy.image) {
-              delete copy.image;
-              delete copy.previewUrl;
-              copy.hadImage = true;
-            }
-            return copy;
-          })
-        }));
-        localStorage.setItem(SESSIONS_KEY, JSON.stringify(safe));
+        localStorage.setItem(SESSIONS_KEY, JSON.stringify(getSanitizedSessions()));
       } catch (_) {}
       renderHistoryList();
+      if (sync) scheduleCloudSync();
     }
 
     function getActiveSession() {
@@ -1903,9 +2136,10 @@
       }
     }
 
-    function saveMemories() {
+    function saveMemories(sync = true) {
       try { localStorage.setItem(MEMORY_KEY, JSON.stringify(memories.slice(-30))); } catch (_) {}
       memCount.textContent = memories.length;
+      if (sync) scheduleCloudSync();
     }
 
     function loadVoiceCfg() {
@@ -1941,14 +2175,29 @@
     }
 
     function updateProfileUI() {
-      if (profile && !profile.guest && profile.name && Number(profile.age) >= MIN_AGE) {
-        const shortName = profile.name.split(" ")[0].slice(0, 12);
+      const hasValidAge = profile && !profile.guest && profile.name && Number(profile.age) >= MIN_AGE;
+      profileBtn.classList.remove("logged-in", "cloud-synced");
+
+      if (currentCloudUser && hasValidAge) {
+        const shortName = profile.name.split(" ")[0].slice(0, 11);
+        profileIcon.textContent = "☁️";
+        profileBtnText.textContent = `${shortName} (${profile.age})`;
+        profileBtn.classList.add("cloud-synced");
+        drawerUserLabel.textContent = `☁️ ${profile.name} • ${profile.age} yrs`;
+      } else if (hasValidAge) {
+        const shortName = profile.name.split(" ")[0].slice(0, 11);
+        profileIcon.textContent = "👤";
         profileBtnText.textContent = `${shortName} (${profile.age})`;
         profileBtn.classList.add("logged-in");
         drawerUserLabel.textContent = `${profile.name} • ${profile.age} yrs (${profile.role})`;
+      } else if (currentCloudUser) {
+        profileIcon.textContent = "☁️";
+        profileBtnText.textContent = "Verify Age";
+        profileBtn.classList.add("logged-in");
+        drawerUserLabel.textContent = currentCloudUser.email || "Google Connected";
       } else {
+        profileIcon.textContent = "👤";
         profileBtnText.textContent = "Login";
-        profileBtn.classList.remove("logged-in");
         drawerUserLabel.textContent = "Guest Mode (12+)";
       }
     }
@@ -1972,26 +2221,40 @@
 
     function openProfileModal() {
       showProfileFormView();
+      if (currentCloudUser) {
+        googleLoggedBox.style.display = "flex";
+        googleUserTitle.textContent = `☁️ ${currentCloudUser.displayName || "Google Account"}`;
+        googleUserEmail.textContent = currentCloudUser.email || "Cloud Sync Active";
+        googleSignInBtn.style.display = "none";
+        orDivider.style.display = "none";
+      } else {
+        googleLoggedBox.style.display = "none";
+        googleSignInBtn.style.display = "flex";
+        orDivider.style.display = "flex";
+      }
+
       if (profile && !profile.guest && Number(profile.age) >= MIN_AGE) {
-        profName.value = profile.name || "";
+        profName.value = profile.name || currentCloudUser?.displayName || "";
         profAge.value = profile.age || "";
         profRole.value = profile.role || "Student";
-        logoutBtn.style.display = "inline-block";
+        logoutBtn.style.display = currentCloudUser ? "none" : "inline-block";
         guestBtn.style.display = "none";
       } else {
-        profName.value = "";
+        profName.value = currentCloudUser?.displayName || "";
         profAge.value = "";
         profRole.value = "Student";
         logoutBtn.style.display = "none";
-        guestBtn.style.display = "inline-block";
+        guestBtn.style.display = currentCloudUser ? "none" : "inline-block";
       }
       profileModal.classList.add("open");
       profileModal.setAttribute("aria-hidden", "false");
-      profName.focus();
+      if (!profName.value) profName.focus();
+      else profAge.focus();
     }
 
     function hideProfileModal() {
-      if (isAgeLocked || !profile) return;
+      if (isAgeLocked || (!profile && !currentCloudUser)) return;
+      if (currentCloudUser && (!profile || profile.guest || Number(profile.age) < MIN_AGE)) return;
       profileModal.classList.remove("open");
       profileModal.setAttribute("aria-hidden", "true");
     }
@@ -2016,25 +2279,35 @@
       if (!name || !Number.isFinite(age)) return;
 
       if (age < MIN_AGE) {
-        saveProfile(null);
+        saveProfile(null, false);
         showAgeBlock(age);
         return;
       }
 
       isAgeLocked = false;
-      saveProfile({ name, age: Math.min(99, Math.floor(age)), role, guest: false });
+      saveProfile(
+        {
+          name,
+          age: Math.min(99, Math.floor(age)),
+          role,
+          email: currentCloudUser?.email || "",
+          uid: currentCloudUser?.uid || "",
+          guest: false
+        },
+        true
+      );
       hideProfileModal();
     });
 
     guestBtn.addEventListener("click", () => {
       isAgeLocked = false;
-      saveProfile({ guest: true });
+      saveProfile({ guest: true }, false);
       hideProfileModal();
     });
 
     logoutBtn.addEventListener("click", () => {
       isAgeLocked = false;
-      saveProfile({ guest: true });
+      saveProfile({ guest: true }, false);
       hideProfileModal();
     });
 
@@ -2181,12 +2454,12 @@
           <div class="qr"><img src="${qrSrc}" onload="setTimeout(() => window.print(), 300)" /></div>
           <div class="url">${url}</div>
           <div class="features">
+            <span class="pill">Google Cloud Sync</span>
             <span class="pill">Installable Mobile App</span>
             <span class="pill">PDF &amp; Notes Reader</span>
             <span class="pill">5 Indian Languages</span>
             <span class="pill">12+ Child Safety Gate</span>
             <span class="pill">Voice &amp; Camera Scanner</span>
-            <span class="pill">Science Quiz Tutor</span>
           </div>
           <div class="credit"><strong>Coded &amp; Built by Ashwin Khare (Class 8)</strong> • Concept by Kanha</div>
         </body>
@@ -2867,7 +3140,7 @@
     }
 
     async function sendMessage(rawText, fromVoice = false) {
-      if (isAgeLocked || !profile) {
+      if (isAgeLocked || !profile || (currentCloudUser && (profile.guest || Number(profile.age) < MIN_AGE))) {
         openProfileModal();
         return;
       }
@@ -3013,7 +3286,7 @@
       openProfileModal();
     } else if (!profile.guest && Number(profile.age) < MIN_AGE) {
       const badAge = Number(profile.age);
-      saveProfile(null);
+      saveProfile(null, false);
       showAgeBlock(badAge);
     }
   </script>
