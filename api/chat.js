@@ -287,6 +287,62 @@ async function callGeminiModel(apiKey, modelId, contents, systemPrompt, useSearc
   return { apiRes, data };
 }
 
+async function tryGeminiPipeline(geminiKeys, contents, systemPrompt, wantSearch, hasImage, fallbackSources) {
+  if (!geminiKeys || geminiKeys.length === 0) return null;
+  for (const apiKey of geminiKeys) {
+    const models = await getAvailableModels(apiKey);
+    const orderedModels = hasImage
+      ? [...models.filter((m) => /^gemini/i.test(m)), ...models.filter((m) => !/^gemini/i.test(m))]
+      : models;
+
+    for (const modelId of orderedModels) {
+      const isGemini = /^gemini/i.test(modelId);
+      const trySearch = isGemini && wantSearch;
+
+      try {
+        let { apiRes, data } = await callGeminiModel(
+          apiKey,
+          modelId,
+          contents,
+          systemPrompt,
+          trySearch
+        );
+
+        if (!apiRes.ok && trySearch && apiRes.status !== 401 && apiRes.status !== 403) {
+          ({ apiRes, data } = await callGeminiModel(
+            apiKey,
+            modelId,
+            contents,
+            systemPrompt,
+            false
+          ));
+        }
+
+        if (apiRes.ok) {
+          const rawReply = data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || "")
+            .join("")
+            .trim();
+
+          if (rawReply) {
+            const { cleanReply, newMemories } = extractMemories(rawReply);
+            const geminiSources = extractGeminiSources(data);
+            const sources = geminiSources.length > 0 ? geminiSources : fallbackSources;
+            return {
+              reply: cleanReply || SERVER_DOWN_MSG,
+              sources,
+              newMemories
+            };
+          }
+        }
+
+        if (apiRes.status === 401 || apiRes.status === 403) break;
+      } catch (_) {}
+    }
+  }
+  return null;
+}
+
 async function callGroqFallback(groqKeys, history, systemPrompt, hasImage) {
   const models = hasImage
     ? [
@@ -350,6 +406,53 @@ async function callGroqFallback(groqKeys, history, systemPrompt, hasImage) {
   return null;
 }
 
+async function callNemotronPipeline(nvidiaKeys, history, systemPrompt) {
+  if (!nvidiaKeys || nvidiaKeys.length === 0) return null;
+  const models = [
+    "nvidia/nemotron-3-ultra-550b-a55b",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+  ];
+
+  const messages = [{ role: "system", content: systemPrompt }];
+  for (const item of history.slice(-16)) {
+    const role = item.role === "model" ? "assistant" : "user";
+    const text = String(item.text || "").trim();
+    if (text) messages.push({ role, content: text });
+  }
+
+  for (const key of nvidiaKeys) {
+    for (const model of models) {
+      try {
+        const apiRes = await fetchWithTimeout(
+          "https://integrate.api.nvidia.com/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${key}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model,
+              messages,
+              temperature: 0.5,
+              max_tokens: 1500,
+              chat_template_kwargs: { enable_thinking: false }
+            })
+          },
+          15000
+        );
+
+        const data = await apiRes.json().catch(() => ({}));
+        if (apiRes.ok) {
+          const text = data?.choices?.[0]?.message?.content?.trim();
+          if (text) return text;
+        }
+      } catch (_) {}
+    }
+  }
+  return null;
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Only POST requests are allowed." });
@@ -365,13 +468,18 @@ module.exports = async function handler(req, res) {
     .map((k) => k.trim())
     .filter(Boolean);
 
-  if (geminiKeys.length === 0 && groqKeys.length === 0) {
+  const nvidiaKeys = (process.env.NVIDIA_API_KEY || "")
+    .split(",")
+    .map((k) => k.trim())
+    .filter(Boolean);
+
+  if (geminiKeys.length === 0 && groqKeys.length === 0 && nvidiaKeys.length === 0) {
     return res.status(200).json({ reply: SERVER_DOWN_MSG });
   }
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const { history = [], language = "hinglish", memories = [] } = body;
+    const { history = [], language = "hinglish", memories = [], level = "level1" } = body;
 
     const todayIST = new Date().toLocaleDateString("en-IN", {
       timeZone: "Asia/Kolkata",
@@ -401,8 +509,8 @@ module.exports = async function handler(req, res) {
 
     const promptLines = [
       'You are "Believe AI", a professional, intelligent, and reliable AI assistant built for a school Science Exhibition.',
-      "EXHIBITION INTRO RULE: If someone asks you to introduce yourself, asks who made you, or asks about this project, give a sharp, impressive, well-structured intro: state clearly that you are Believe AI, coded and built by Ashwin based on an idea by Kanha, with 5-language support (Hinglish, English, Hindi, Marathi, Bengali), image analysis, voice assistant, adaptive long-term memory, and live web search.",
-      "Never claim to be created by Google, OpenAI, Meta, or Groq.",
+      "EXHIBITION INTRO RULE: If someone asks you to introduce yourself, asks who made you, or asks about this project, give a sharp, impressive, well-structured intro: state clearly that you are Believe AI, coded and built by Ashwin based on an idea by Kanha, with 5-language support (Hinglish, English, Hindi, Marathi, Bengali), 3 intelligence levels, image analysis, voice assistant, adaptive long-term memory, and live web search.",
+      "Never claim to be created by Google, OpenAI, Meta, NVIDIA, or Groq.",
       `Today's exact current date is ${todayIST}. Never treat past dates (like 2025) as upcoming.`,
       "Maintain a calm, respectful, direct, well-structured professional tone. Do not use anime tropes, roasting, sarcasm, or fake promises like 'I will inform you later'.",
       "Use clean Markdown: use `- ` for bullet points (never `* `), and `**bold**` for labels.",
@@ -463,59 +571,61 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: "No valid user message found." });
     }
 
-    if (geminiKeys.length > 0) {
-      for (const apiKey of geminiKeys) {
-        const models = await getAvailableModels(apiKey);
-        const orderedModels = hasImage
-          ? [...models.filter((m) => /^gemini/i.test(m)), ...models.filter((m) => !/^gemini/i.test(m))]
-          : models;
-
-        for (const modelId of orderedModels) {
-          const isGemini = /^gemini/i.test(modelId);
-          const trySearch = isGemini && wantSearch;
-
-          try {
-            let { apiRes, data } = await callGeminiModel(
-              apiKey,
-              modelId,
-              contents,
-              systemPrompt,
-              trySearch
-            );
-
-            if (!apiRes.ok && trySearch && apiRes.status !== 401 && apiRes.status !== 403) {
-              ({ apiRes, data } = await callGeminiModel(
-                apiKey,
-                modelId,
-                contents,
-                systemPrompt,
-                false
-              ));
-            }
-
-            if (apiRes.ok) {
-              const rawReply = data?.candidates?.[0]?.content?.parts
-                ?.map((p) => p.text || "")
-                .join("")
-                .trim();
-
-              if (rawReply) {
-                const { cleanReply, newMemories } = extractMemories(rawReply);
-                const geminiSources = extractGeminiSources(data);
-                const sources = geminiSources.length > 0 ? geminiSources : liveData.sources;
-                return res.status(200).json({
-                  reply: cleanReply || SERVER_DOWN_MSG,
-                  sources,
-                  newMemories
-                });
-              }
-            }
-
-            if (apiRes.status === 401 || apiRes.status === 403) break;
-          } catch (_) {}
+    // ===== LEVEL 3: NVIDIA NEMOTRON 3 ULTRA (Primary) + Fallbacks =====
+    if (level === "level3") {
+      if (!hasImage && nvidiaKeys.length > 0) {
+        const nvRaw = await callNemotronPipeline(nvidiaKeys, history, systemPrompt);
+        if (nvRaw) {
+          const { cleanReply, newMemories } = extractMemories(nvRaw);
+          return res.status(200).json({
+            reply: cleanReply || SERVER_DOWN_MSG,
+            sources: liveData.sources,
+            newMemories
+          });
         }
       }
+      const gemRes = await tryGeminiPipeline(geminiKeys, contents, systemPrompt, wantSearch, hasImage, liveData.sources);
+      if (gemRes) return res.status(200).json(gemRes);
+
+      if (groqKeys.length > 0) {
+        const groqRaw = await callGroqFallback(groqKeys, history, systemPrompt, hasImage);
+        if (groqRaw) {
+          const { cleanReply, newMemories } = extractMemories(groqRaw);
+          return res.status(200).json({ reply: cleanReply || SERVER_DOWN_MSG, sources: liveData.sources, newMemories });
+        }
+      }
+      return res.status(200).json({ reply: SERVER_DOWN_MSG });
     }
+
+    // ===== LEVEL 2: GROQ (Primary) + Fallbacks =====
+    if (level === "level2") {
+      if (groqKeys.length > 0) {
+        const groqRaw = await callGroqFallback(groqKeys, history, systemPrompt, hasImage);
+        if (groqRaw) {
+          const { cleanReply, newMemories } = extractMemories(groqRaw);
+          return res.status(200).json({
+            reply: cleanReply || SERVER_DOWN_MSG,
+            sources: liveData.sources,
+            newMemories
+          });
+        }
+      }
+      const gemRes = await tryGeminiPipeline(geminiKeys, contents, systemPrompt, wantSearch, hasImage, liveData.sources);
+      if (gemRes) return res.status(200).json(gemRes);
+
+      if (!hasImage && nvidiaKeys.length > 0) {
+        const nvRaw = await callNemotronPipeline(nvidiaKeys, history, systemPrompt);
+        if (nvRaw) {
+          const { cleanReply, newMemories } = extractMemories(nvRaw);
+          return res.status(200).json({ reply: cleanReply || SERVER_DOWN_MSG, sources: liveData.sources, newMemories });
+        }
+      }
+      return res.status(200).json({ reply: SERVER_DOWN_MSG });
+    }
+
+    // ===== LEVEL 1 (Default): GEMINI (Primary) + Groq/Nemotron Fallbacks =====
+    const gemRes = await tryGeminiPipeline(geminiKeys, contents, systemPrompt, wantSearch, hasImage, liveData.sources);
+    if (gemRes) return res.status(200).json(gemRes);
 
     if (groqKeys.length > 0) {
       const groqRaw = await callGroqFallback(groqKeys, history, systemPrompt, hasImage);
@@ -529,9 +639,20 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    if (!hasImage && nvidiaKeys.length > 0) {
+      const nvRaw = await callNemotronPipeline(nvidiaKeys, history, systemPrompt);
+      if (nvRaw) {
+        const { cleanReply, newMemories } = extractMemories(nvRaw);
+        return res.status(200).json({
+          reply: cleanReply || SERVER_DOWN_MSG,
+          sources: liveData.sources,
+          newMemories
+        });
+      }
+    }
+
     return res.status(200).json({ reply: SERVER_DOWN_MSG });
   } catch (_) {
     return res.status(200).json({ reply: SERVER_DOWN_MSG });
   }
 };
-
