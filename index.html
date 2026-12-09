@@ -134,6 +134,14 @@
     .tool-btn.quiz-on { color: var(--success); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.12); }
     .tool-btn.live-on { color: #fff; border-color: var(--danger); background: var(--danger); animation: micPulse 1.2s infinite; }
     .lang-select { height: 34px; padding: 0 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 0.78rem; outline: none; }
+
+    /* Level Switcher */
+    .level-group { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px; }
+    .lvl-btn { height: 28px; padding: 0 8px; border-radius: 8px; background: transparent; border: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.16s ease; white-space: nowrap; }
+    .lvl-btn:hover { color: var(--text); }
+    .lvl-btn.active { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+    .lvl-btn[data-lvl="level3"].active { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+
     .mic-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); display: grid; place-items: center; cursor: pointer; }
     .mic-btn.recording { background: rgba(244,63,94,0.18); border-color: var(--danger); color: var(--danger); animation: micPulse 1.1s infinite; }
     @keyframes micPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.4); } 50% { box-shadow: 0 0 0 6px rgba(244,63,94,0); } }
@@ -190,6 +198,7 @@
     @media (max-width: 680px) {
       .suggestions, .about-grid { grid-template-columns: 1fr; }
       .tool-btn span, .top-btn .hide-sm, .live-pill { display: none; }
+      .lvl-btn { padding: 0 6px; font-size: 0.71rem; }
     }
   </style>
 </head>
@@ -249,6 +258,11 @@
                 <option value="marathi">मराठी (Marathi)</option>
                 <option value="bengali">বাংলা (Bengali)</option>
               </select>
+              <div class="level-group" title="Select AI Intelligence Level">
+                <button type="button" class="lvl-btn active" data-lvl="level1">Level 1</button>
+                <button type="button" class="lvl-btn" data-lvl="level2">Level 2</button>
+                <button type="button" class="lvl-btn" data-lvl="level3">Level 3</button>
+              </div>
               <button id="voiceOptBtn" type="button" class="tool-btn">🔊 <span>Voice</span></button>
             </div>
             <div class="composer-right">
@@ -289,13 +303,13 @@
       <div class="modal-body">
         <p class="modal-note"><strong>Believe AI</strong> ek multilingual educational AI assistant hai jo Indian students ke liye banaya gaya hai.</p>
         <div class="arch-flow">
-          <span class="arch-node">Web + Firebase</span><span>→</span><span class="arch-node">Vercel API</span><span>→</span><span class="arch-node">Gemini &amp; Groq APIs</span>
+          <span class="arch-node">Web + Firebase</span><span>→</span><span class="arch-node">Vercel API</span><span>→</span><span class="arch-node">Multi-Level AI Engine</span>
         </div>
         <div class="about-grid">
           <div class="about-box"><h4>Developer &amp; Coder</h4><p><strong>Ashwin Khare</strong><br/>Class 8, KV No. 1, Sagar</p></div>
           <div class="about-box"><h4>Concept &amp; Idea</h4><p><strong>Kanha</strong><br/>Project Concept &amp; Ideation</p></div>
-          <div class="about-box"><h4>Tech Stack</h4><p>HTML, CSS, JS, KaTeX, Firebase, Vercel, Gemini &amp; Groq APIs</p></div>
-          <div class="about-box"><h4>Features</h4><p>Live Talk, Natural Voice, KaTeX Formulas, PDF Reader, 12+ Gate</p></div>
+          <div class="about-box"><h4>Tech Stack</h4><p>HTML, CSS, JS, KaTeX, Firebase, Vercel, Gemini, Groq &amp; NVIDIA APIs</p></div>
+          <div class="about-box"><h4>Features</h4><p>3 AI Levels, Live Talk, Natural Voice, KaTeX Formulas, PDF Reader</p></div>
         </div>
       </div>
       <div class="modal-foot"><span class="modal-note">Science Exhibition Edition</span><button id="closeAboutOk" type="button" class="primary-btn">Close</button></div>
@@ -415,7 +429,7 @@
     } catch (_) {}
 
     const MIN_AGE = 12;
-    const SESSIONS_KEY = "believe_ai_sessions_v3", PROFILE_KEY = "believe_ai_profile_v1", MEMORY_KEY = "believe_ai_memory_v1", VOICE_KEY = "believe_ai_voice_v3", LANG_KEY = "believe_ai_lang_v1", THEME_KEY = "believe_ai_theme_v1";
+    const SESSIONS_KEY = "believe_ai_sessions_v3", PROFILE_KEY = "believe_ai_profile_v1", MEMORY_KEY = "believe_ai_memory_v1", VOICE_KEY = "believe_ai_voice_v3", LANG_KEY = "believe_ai_lang_v1", THEME_KEY = "believe_ai_theme_v1", LEVEL_KEY = "believe_ai_level_v1";
     const CREATOR_RULE = "CREATOR IDENTITY: Ashwin Khare (Class 8 student, KV No. 1 Sagar) coded and built Believe AI, based on an idea by Kanha.";
     const QUIZ_TUTOR_RULE = "QUIZ MODE: Ask 5 Science MCQs (A-D) strictly ONE at a time. Check answer with 1-line reason, track score, and give Final Score/5 after Q5.";
     const FORMULA_RULE = "MATH & CHEMISTRY: Format all equations and chemical formulas using clean LaTeX ($...$ inline or $$...$$ display, e.g. $H_2SO_4$, $\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$).";
@@ -431,6 +445,8 @@
     const $ = (id) => document.getElementById(id);
     let language = localStorage.getItem(LANG_KEY) || "hinglish";
     if (!UI_TEXT[language]) language = "hinglish";
+    let currentLevel = localStorage.getItem(LEVEL_KEY) || "level1";
+    if (!["level1", "level2", "level3"].includes(currentLevel)) currentLevel = "level1";
     let sessions = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
     let currentSessionId = sessions[0]?.id || null;
     let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
@@ -439,6 +455,20 @@
     let theme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
     let availableVoices = [], isBusy = false, isAgeLocked = false, quizMode = false, liveTalkMode = false, liveRetries = 0, pendingImage = null;
     let recognition = null, isRecording = false, manualStopRec = false, speakSessionId = 0, activeSpeakIdx = -1, camStream = null;
+
+    function applyLevelUI() {
+      document.querySelectorAll(".lvl-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lvl === currentLevel);
+      });
+    }
+
+    document.querySelectorAll(".lvl-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentLevel = btn.dataset.lvl;
+        localStorage.setItem(LEVEL_KEY, currentLevel);
+        applyLevelUI();
+      });
+    });
 
     function getAppUrl() {
       return (location.protocol.startsWith("http") && !/localhost|127\.0\.0\.1/.test(location.hostname)) ? location.origin : "https://believe-ai.vercel.app";
@@ -1054,7 +1084,7 @@
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ history: recent, language, memories: rules })
+          body: JSON.stringify({ history: recent, language, memories: rules, level: currentLevel })
         });
         const data = await res.json().catch(() => ({}));
         $("typingIndicator")?.remove();
@@ -1089,7 +1119,7 @@
     $("promptInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage($("promptInput").value, false); } });
     $("promptInput").addEventListener("input", () => { $("promptInput").style.height = "auto"; $("promptInput").style.height = Math.min($("promptInput").scrollHeight, 160) + "px"; });
 
-    applyTheme(); updateProfileUI(); applyLanguageUI(); renderMemoryList(); renderHistoryList(); renderChat();
+    applyTheme(); applyLevelUI(); updateProfileUI(); applyLanguageUI(); renderMemoryList(); renderHistoryList(); renderChat();
     if (!profile) openProfileModal();
     else if (!profile.guest && Number(profile.age) < MIN_AGE) { const b = Number(profile.age); saveProfile(null, false); showAgeBlock(b); }
   </script>
